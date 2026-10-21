@@ -1,0 +1,4 @@
+pytest
+# optional, for Foundry mode:
+# agent-framework
+# azure-identity
