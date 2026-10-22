@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission Winning — Harbor Invitational</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141a12'/%3E%3Cpath d='M4 22 V10 h8 l4 6 4-6 h8 v12 h-5 v-7 l-7 9-7-9 v7z' fill='%23e8ff47'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <p class="kicker">Mission Winning</p>
+      <h1>Harbor Invitational</h1>
+      <p class="sub" id="match-meta">Synthetic match intelligence</p>
+    </div>
+    <div class="scoreboard" aria-live="polite">
+      <div class="side home">
+        <span class="club" id="home-name">Home</span>
+        <strong id="home-score">0</strong>
+      </div>
+      <div class="clock-block">
+        <span id="clock">00:00</span>
+        <span id="minute-tag">0'</span>
+      </div>
+      <div class="side away">
+        <strong id="away-score">0</strong>
+        <span class="club" id="away-name">Away</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Match controls">
+    <div class="control-row">
+      <label class="field">Seed
+        <input id="seed" type="number" value="7" step="1">
+      </label>
+      <button type="button" id="load" class="ghost">Load</button>
+      <div class="segment" role="group" aria-label="Persona">
+        <button type="button" id="persona-fan" data-persona="fan" aria-pressed="true">Fan</button>
+        <button type="button" id="persona-analyst" data-persona="analyst" aria-pressed="false">Analyst</button>
+      </div>
+      <div class="segment" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+      <label class="field grow">Favourite player
+        <select id="favorite">
+          <option value="">No favourite</option>
+        </select>
+      </label>
+      <label class="check">
+        <input id="inject" type="checkbox">
+        Inject a fabricated claim
+      </label>
+    </div>
+    <div class="transport">
+      <button type="button" id="play" class="play">Play</button>
+      <button type="button" id="prev" class="ghost">Previous moment</button>
+      <label class="scrub-label" for="scrub">Match clock</label>
+      <input id="scrub" type="range" min="0" max="5400" value="0" step="1">
+      <button type="button" id="next" class="ghost">Next moment</button>
+      <span class="speed" title="One real second covers 30 match seconds">30×</span>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <main class="layout">
+    <section class="stage" aria-label="Pitch">
+      <div class="pitch-wrap">
+        <svg id="markings" viewBox="0 0 105 68" aria-hidden="true">
+          <defs>
+            <pattern id="mow" width="7.5" height="68" patternUnits="userSpaceOnUse">
+              <rect width="7.5" height="68" fill="#1b6b40"/>
+              <rect width="3.75" height="68" fill="#176339"/>
+            </pattern>
+          </defs>
+          <rect width="105" height="68" fill="url(#mow)"/>
+          <g fill="none" stroke="#f3fff6" stroke-width="0.35" stroke-linejoin="round">
+            <rect x="0.4" y="0.4" width="104.2" height="67.2"/>
+            <line x1="52.5" y1="0.4" x2="52.5" y2="67.6"/>
+            <circle cx="52.5" cy="34" r="9.15"/>
+            <rect x="0.4" y="13.84" width="16.5" height="40.32"/>
+            <rect x="88.1" y="13.84" width="16.5" height="40.32"/>
+            <rect x="0.4" y="24.84" width="5.5" height="18.32"/>
+            <rect x="99.1" y="24.84" width="5.5" height="18.32"/>
+            <path d="M16.9 26.4 a9.15 9.15 0 0 1 0 15.2"/>
+            <path d="M88.1 26.4 a9.15 9.15 0 0 0 0 15.2"/>
+          </g>
+          <g fill="#f3fff6" stroke="none">
+            <circle cx="52.5" cy="34" r="0.55"/>
+            <circle cx="11.4" cy="34" r="0.45"/>
+            <circle cx="93.6" cy="34" r="0.45"/>
+          </g>
+        </svg>
+        <svg id="action" viewBox="0 0 105 68" aria-hidden="true"></svg>
+        <div id="flash" class="flash" hidden>Goal</div>
+      </div>
+    </section>
+    <aside class="story-col">
+      <h2 id="story-heading">Recap</h2>
+      <p id="story" class="story"></p>
+      <h2>Overlay</h2>
+      <div id="cards" class="cards" aria-live="polite"></div>
+    </aside>
+  </main>
+
+  <section class="panel" aria-label="Win chance">
+    <div class="panel-head">
+      <h2>Win chance</h2>
+      <p id="ribbon-readout" class="readout"></p>
+    </div>
+    <svg id="ribbon" viewBox="0 0 800 92" role="img" aria-label="Win chance through the match"></svg>
+    <div class="scale" aria-hidden="true">
+      <span>0'</span><span>15'</span><span>30'</span><span>45'</span><span>60'</span><span>75'</span><span>90'</span>
+    </div>
+    <ul class="legend" id="legend"></ul>
+  </section>
+
+  <section class="panel" aria-label="Agent trace">
+    <div class="panel-head">
+      <h2>Agent trace</h2>
+      <p id="recovery" class="recovery" hidden></p>
+    </div>
+    <ol id="trace" class="trace"></ol>
+  </section>
+
+  <footer>
+    <p>Synthetic match. Fictional clubs only. Match intelligence, replayed from a seed.</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

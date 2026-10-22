@@ -4,7 +4,14 @@ Entry for the Microsoft × Premier League *Inside the Game* hackathon, built by 
 
 ## Run it (no keys, no cloud)
 ```bash
-pip install pytest
+pip install -r requirements.txt
+python -m itg.web
+```
+Open http://127.0.0.1:8000 . The page replays a seeded synthetic match on a pitch at 30× (play, pause, scrub). Overlay cards and the win-chance ribbon read the pipeline JSON. Fan/Analyst, EN/ES/FR, and the favourite-player list re-render the story with the offline templates.
+
+QA recovery demo: http://127.0.0.1:8000/?inject=1 or the "Inject a fabricated claim" switch. The same flag is `GET /api/trace?seed=7&inject=1`. QA rejects the claim, Story falls back to the offline template, and QA accepts that recap. The trace lists Data → Analysis → WinProb → Story → QA with timings.
+
+```bash
 python -m itg.pipeline --seed 7 --persona fan --language en
 python -m itg.pipeline --seed 7 --persona analyst --language es --favorite Okafor
 python -m itg.pipeline fan          # same as persona fan, seed 7, English
@@ -24,7 +31,7 @@ The JSON includes `overlays`. Cards with `"type": "win_prob"` are the swings, ea
 | Render + Personalize | Story agent | `itg/agents/story_agent.py` | Fan vs analyst, EN/ES/FR, favourite player |
 | Guardrail | QA agent | `itg/agents/qa_agent.py` | Score, reasons, distances, and wagering language |
 
-`itg/pipeline.py` is the orchestrator. If QA rejects a recap, Story is called again on the offline template only.
+`itg/pipeline.py` is the orchestrator. If QA rejects a recap, Story is called again on the offline template only. `python -m itg.web` serves that JSON to the replay page (`itg/web/`).
 
 `itg/generator.py` is a seeded possession-chain simulator. Shots get a toy xG from distance to goal. Carries, a synthetic expected-threat value, per-player speed and distance, and match metadata are added without changing that shot model, so the calibration below still applies. On-ball events also carry a SPADL-shaped descriptor; see `NOTICE`. Clubs play in the fictional Harbor Invitational.
 

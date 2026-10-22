@@ -1,4 +1,7 @@
 pytest
+fastapi
+uvicorn
+httpx2
 # optional, for Foundry mode:
 # agent-framework
 # azure-identity
