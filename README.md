@@ -31,3 +31,15 @@ If a model call fails, the agent falls back to grounded templates, and the QA ag
 Copy `.env.example` → `.env`; `.env` is git-ignored. Never commit keys.
 
 License: MIT.
+
+## Win-probability agent (`itg/winprob.py`)
+Live home/draw/away probabilities that explain their own swings ("Harbor City win chance 36%→7%, tilted by a goal").
+Poisson model on remaining minutes; rate = blend of pre-match strength and observed xG. Fitted on 300 synthetic
+matches, tested on 300 held-out ones (`python3 -m itg.winprob backtest`):
+
+| Model | Brier (3-way) | Log-loss |
+|---|---|---|
+| Win-prob agent | **0.350** | **0.599** |
+| Score-only baseline | 0.390 | 0.673 |
+
+Reliability table in `predictions/winprob-backtest.json` (predicted vs actual within ~5 pts per bin).
