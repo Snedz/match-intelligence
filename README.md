@@ -1,45 +1,48 @@
-# Inside the Game — explainable match intelligence (synthetic data)
+# Mission Winning — explainable match intelligence (synthetic data)
 
-Entry for the Microsoft × Premier League *Inside the Game* hackathon. Every club, player and event here is **synthetic**.
+Entry for the Microsoft × Premier League *Inside the Game* hackathon, built by **Mission Winning**. Every club, player, and event in the football pipeline is **synthetic**. Win chance is match intelligence, not a price or a wager.
 
 ## Run it (no keys, no cloud)
 ```bash
 pip install pytest
-python -m itg.pipeline fan        # casual-fan recap
-python -m itg.pipeline analyst    # stat-heavy recap
+python -m itg.pipeline --seed 7 --persona fan --language en
+python -m itg.pipeline --seed 7 --persona analyst --language es --favorite Okafor
+python -m itg.pipeline fan          # same as persona fan, seed 7, English
 python -m pytest -q
 ```
 
-## The five stages → four agents
-| Stage | Agent | File | Concept to learn |
-|---|---|---|---|
-| Ingest | Data agent | `itg/agents/data_agent.py` | Streaming events into **shared state** |
-| Interpret + Explain | Analysis agent | `itg/agents/analysis_agent.py` | xG, pressure windows, *why* a moment matters |
-| Render + Personalize | Story agent | `itg/agents/story_agent.py` | Personas, language, prompt grounding |
-| Guardrail | QA agent | `itg/agents/qa_agent.py` | Verifying LLM output against facts; retry/handoff |
+`--language` accepts `en`, `es`, or `fr` (also English / Spanish / French). `--persona` is `fan` or `analyst`. `--favorite` highlights one player on the team sheet. With no model configured, Story uses offline templates. That path is what the tests run.
 
-`itg/pipeline.py` is the orchestrator. `itg/generator.py` is a seeded possession-chain (Markov) simulator: each pass's
-success depends on distance/zone difficulty, shots get a toy xG from distance to goal — so stats look realistic and
-are reproducible.
+The JSON includes `overlays`. Cards with `"type": "win_prob"` are the swings, each with a short reason and the claims QA checked against match state.
+
+## The pipeline
+| Stage | Agent | File | What it adds |
+|---|---|---|---|
+| Ingest | Data agent | `itg/agents/data_agent.py` | Streaming events into shared match state |
+| Interpret + Explain | Analysis agent | `itg/agents/analysis_agent.py` | xG, pressure windows, momentum, pass difficulty |
+| Interpret | Win-chance agent | `itg/winprob.py` | Live home/draw/away chance and why it moved |
+| Render + Personalize | Story agent | `itg/agents/story_agent.py` | Fan vs analyst, EN/ES/FR, favourite player |
+| Guardrail | QA agent | `itg/agents/qa_agent.py` | Score, reasons, distances, and wagering language |
+
+`itg/pipeline.py` is the orchestrator. If QA rejects a recap, Story is called again on the offline template only.
+
+`itg/generator.py` is a seeded possession-chain simulator. Shots get a toy xG from distance to goal. Carries, a synthetic expected-threat value, per-player speed and distance, and match metadata are added without changing that shot model, so the calibration below still applies. On-ball events also carry a SPADL-shaped descriptor; see `NOTICE`. Clubs play in the fictional Harbor Invitational.
 
 ## Model backends (`itg/llm.py`)
-1. **Microsoft Foundry** via Microsoft Agent Framework — set `FOUNDRY_PROJECT_ENDPOINT`, run `az login`.
-2. Any OpenAI-compatible endpoint (e.g. local Ollama) — `LLM_BASE_URL`.
-3. **Offline** template mode — default; tests use it.
+1. **Microsoft Foundry** via Microsoft Agent Framework — set `FOUNDRY_PROJECT_ENDPOINT`, run `az login`. Not wired to a project yet; that waits on an Azure account.
+2. Any OpenAI-compatible endpoint (for example local Ollama) — `LLM_BASE_URL`.
+3. **Offline** templates — the default. Always works with no keys. Tests use this mode.
 
-If a model call fails, the agent falls back to grounded templates, and the QA agent rejects any recap whose score is wrong.
-Copy `.env.example` → `.env`; `.env` is git-ignored. Never commit keys.
+If a model call fails, the agent falls back to the grounded template. Copy `.env.example` → `.env`. `.env` is git-ignored. Never commit keys.
 
 License: MIT.
 
-## Win-probability agent (`itg/winprob.py`)
-Live home/draw/away probabilities that explain their own swings ("Harbor City win chance 36%→7%, tilted by a goal").
-Poisson model on remaining minutes; rate = blend of pre-match strength and observed xG. Fitted on 300 synthetic
-matches, tested on 300 held-out ones (`python3 -m itg.winprob backtest`):
+## Win-chance agent (`itg/winprob.py`)
+Live home/draw/away chances that explain their own swings ("Harbor City FC win chance 39%→8%, tilted by a goal and a high-xG chance under sustained press"). Poisson model on remaining minutes; rate = blend of pre-match strength and observed xG. Fitted on 300 synthetic matches, tested on 300 held-out ones (`python3 -m itg.winprob backtest`):
 
 | Model | Brier (3-way) | Log-loss |
 |---|---|---|
-| Win-prob agent | **0.350** | **0.599** |
+| Win-chance agent | **0.350** | **0.599** |
 | Score-only baseline | 0.390 | 0.673 |
 
-Reliability table in `predictions/winprob-backtest.json` (predicted vs actual within ~5 pts per bin).
+Reliability table in `predictions/winprob-backtest.json` (predicted vs actual within ~5 pts per bin). A 40-match smoke check in the tests must stay under a Brier of 0.40.

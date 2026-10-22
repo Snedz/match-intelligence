@@ -1,0 +1,12 @@
+Credits
+
+Some on-ball event fields follow the shape of SPADL (Soccer Player Action
+Description Language): period, time, start and end coordinates in metres,
+action type, result, and body part. SPADL is documented by the socceraction
+project (https://github.com/ML-KULeuven/socceraction), released under the MIT
+License.
+
+This repository does not include socceraction source code, trained models, or
+expected-threat grids derived from real matches. The xT value on each event is
+a synthetic function of pitch location, written for this project. Clubs,
+players, and matches in the generator are fictional.

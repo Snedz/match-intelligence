@@ -1,1 +1,1 @@
-"""Inside the Game: explainable match intelligence from synthetic football events."""
+"""Mission Winning: explainable match intelligence from synthetic football events."""

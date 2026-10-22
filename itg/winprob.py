@@ -10,6 +10,7 @@ checked on held-out seeds with Brier score and log-loss. All data is synthetic.
 from __future__ import annotations
 import json, math, random, sys
 from .generator import generate_match
+from . import facts, narrative
 
 MAXG = 10
 
@@ -57,22 +58,83 @@ class WinProbAgent:
         return {"minute": minute, "score": [score["h"], score["a"]], "xg": [round(xg["h"], 2), round(xg["a"], 2)],
                 "p_home": round(h, 4), "p_draw": round(d, 4), "p_away": round(a, 4)}
 
-    def explain(self, prev: dict, cur: dict, home: str, away: str) -> str | None:
-        dv = cur["p_home"] - prev["p_home"]
-        if abs(dv) < 0.08: return None
-        who = home if dv > 0 else away
-        why = ("a goal" if cur["score"] != prev["score"] else
-               f"xG swing {prev['xg']}→{cur['xg']}")
-        return (f"{int(prev['minute'])}'→{int(cur['minute'])}': {home} win chance "
-                f"{prev['p_home']:.0%}→{cur['p_home']:.0%}, tilted to {who} by {why}.")
+    def explain(self, prev: dict, cur: dict, home: str, away: str, state: dict) -> dict | None:
+        """Factual reason for a win-chance swing, grounded in match state.
 
-def timeline(match: dict, strength, step=5, **kw) -> list[dict]:
-    ag = WinProbAgent(strength, **kw); home, away = match["meta"]["home"], match["meta"]["away"]
+        Returns None when the home win chance moves by less than 8 points.
+        The text is match intelligence: chance quality, goals, press. Not a price.
+        """
+        dv = cur["p_home"] - prev["p_home"]
+        if abs(dv) < 0.08:
+            return None
+        t0, t1 = float(prev["minute"]), float(cur["minute"])
+        beneficiary = home if dv > 0 else away
+        claims = []
+        goals = [
+            event for event in facts.iter_window(state, t0, t1, "clock")
+            if event.get("type") == "goal" and event.get("team") == beneficiary
+        ]
+        if goals:
+            claims.append({
+                "kind": "goal", "team": beneficiary, "player": goals[-1]["player"],
+                "count": len(goals), "minute_from": t0, "minute_to": t1, "window": "clock",
+            })
+        high = facts.count_high_xg(state, beneficiary, t0, t1, "clock")
+        presses = facts.count_pressures(state, beneficiary, t0, t1, "clock")
+        if high:
+            claims.append({
+                "kind": "high_xg", "team": beneficiary, "count": high,
+                "minute_from": t0, "minute_to": t1, "window": "clock", "threshold": facts.HIGH_XG,
+            })
+        if presses >= facts.SUSTAINED_PRESS:
+            claims.append({
+                "kind": "pressure", "team": beneficiary, "count": presses,
+                "minute_from": t0, "minute_to": t1, "window": "clock",
+            })
+        if not goals and not high and presses < facts.SUSTAINED_PRESS:
+            added = facts.xg_added(state, beneficiary, t0, t1, "clock")
+            if added > 0:
+                claims.append({
+                    "kind": "xg_added", "team": beneficiary, "value": added,
+                    "minute_from": t0, "minute_to": t1, "window": "clock",
+                })
+            else:
+                claims.append({
+                    "kind": "clock", "team": beneficiary, "minute_from": t0, "minute_to": t1,
+                    "window": "clock", "score": list(cur["score"]), "home": home, "away": away,
+                })
+        swing = {
+            "minute_from": t0, "minute_to": t1, "minute": cur["minute"],
+            "home": home, "away": away, "beneficiary": beneficiary,
+            "p_home_prev": prev["p_home"], "p_home": cur["p_home"],
+            "claims": claims,
+        }
+        swing["why"] = narrative.render_swing(swing, "en")
+        return swing
+
+def timeline(match: dict, strength, step=5, state=None, **kw) -> list[dict]:
+    ag = WinProbAgent(strength, **kw)
+    home, away = match["meta"]["home"], match["meta"]["away"]
+    if state is None:
+        state = {"timeline": match["events"]}
     out, prev = [], None
-    for m in range(0, 91, step):
-        cur = ag.at(match["events"], home, m)
-        cur["why"] = ag.explain(prev, cur, home, away) if prev else None
-        out.append(cur); prev = cur
+    for minute in range(0, 91, step):
+        cur = ag.at(match["events"], home, minute)
+        cur["why"] = None
+        cur["claims"] = []
+        if prev:
+            pack = ag.explain(prev, cur, home, away, state)
+            if pack:
+                cur["why"] = pack["why"]
+                cur["claims"] = pack["claims"]
+                cur["beneficiary"] = pack["beneficiary"]
+                cur["minute_from"] = pack["minute_from"]
+                cur["minute_to"] = pack["minute_to"]
+                cur["p_home_prev"] = pack["p_home_prev"]
+                cur["home"] = home
+                cur["away"] = away
+        out.append(cur)
+        prev = cur
     return out
 
 def _sample(n, seed0):
