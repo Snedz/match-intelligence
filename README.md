@@ -28,6 +28,24 @@ python -m pytest -q
 
 The JSON includes `overlays`. Cards with `"type": "win_prob"` are the swings, each with a short reason and the claims QA checked against match state.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  G["Generator<br/>seeded possession-chain<br/>live event stream"] --> D["Data agent<br/>events → shared MatchState"]
+  D --> A["Analysis agent<br/>xG · pass difficulty · pressure surges<br/>momentum · synthetic xT"]
+  A --> W["WinProb agent<br/>Poisson win chance<br/>+ a factual 'why it moved'"]
+  W --> S["Story agent<br/>persona × language × favourite player"]
+  S --> Q["QA agent<br/>fact-check score, reasons,<br/>distances vs MatchState"]
+  Q -- "reject → grounded template" --> S
+  Q --> O["Overlay JSON (timestamped)<br/>+ web UI"]
+  M["Model chain<br/>Foundry (not wired — awaits Azure)<br/>→ OpenAI-compatible (Ollama)<br/>→ offline templates (default)"] -.-> S
+```
+
+Every agent reads and writes the **same `MatchState`**, so the QA agent checks a claim against the state the Story agent wrote from. One shared state, not five private copies.
+
+The **model chain always terminates at the offline templates**, which is why the demo runs with no key, no account and no network. A model call that fails falls back to the grounded template; it never invents a value to cover the failure.
+
 ## The pipeline
 | Stage | Agent | File | What it adds |
 |---|---|---|---|
