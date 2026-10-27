@@ -50,8 +50,9 @@ document, in the deck, or in the working tree.
 > **The problem it solves.** Live football gives you metrics without meaning, and
 > generated commentary is where the hallucination lives. A broadcaster needs the
 > moment *and* the reason, on screen, on time, in the viewer's language. Here the
-> reason is computed, not written: "Harbor City FC win chance 39%→8%, tilted by a
-> goal by Vidal; 1 high-xG chance under sustained press (10 pressures)" is
+> reason is computed, not written: "Harbor City FC win chance 39%→8%, tilted to
+> Northgate United by a goal by Vidal; 1 high-xG chance under sustained press
+> (10 pressures)" is
 > re-derived from match state before it is rendered, and the win-chance model is
 > calibrated on held-out synthetic matches — Brier 0.350 against 0.390 for a
 > score-only baseline.
