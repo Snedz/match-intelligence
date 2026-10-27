@@ -69,7 +69,7 @@ If a model call fails, the agent falls back to the grounded template. Copy `.env
 License: MIT.
 
 ## Win-chance agent (`itg/winprob.py`)
-Live home/draw/away chances that explain their own swings ("Harbor City FC win chance 39%→8%, tilted by a goal and a high-xG chance under sustained press"). Poisson model on remaining minutes; rate = blend of pre-match strength and observed xG. Fitted on 300 synthetic matches, tested on **300 held-out** synthetic matches — each scored at seven time points, so **2,100 scored predictions** (`python3 -m itg.winprob backtest`):
+Live home/draw/away chances that explain their own swings ("Harbor City FC win chance 39%→8%, tilted to Northgate United by a goal by Vidal; 1 high-xG chance under sustained press (10 pressures)"). Poisson model on remaining minutes; rate = blend of pre-match strength and observed xG. Fitted on 300 synthetic matches, tested on **300 held-out** synthetic matches — each scored at seven time points, so **2,100 scored predictions** (`python3 -m itg.winprob backtest`):
 
 | Model | Brier (3-way) | Log-loss |
 |---|---|---|
