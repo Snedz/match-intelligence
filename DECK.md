@@ -86,6 +86,8 @@ QA     | ok             | template recap accepted
 - Recovery is a designed edge: QA reject → Story on the offline template only →
   QA re-checks.
 
+![The agent trace: Story injected, QA rejected, Story fell back, QA accepted](docs/demo-agent-trace.png)
+
 ---
 
 ## 6. Calibrated, not vibes
@@ -164,22 +166,20 @@ QA     | ok             | template recap accepted
 ## 11. The demo
 
 ```
-pip install -r requirements.txt
-python -m itg.web        # http://127.0.0.1:8000
+pip install -r requirements.txt && python -m itg.web    # http://127.0.0.1:8000
 ```
 
 - Pitch replay at 30×, play / pause / scrub, overlay cards, win-chance ribbon.
-- Fan ↔ Analyst, EN ↔ ES ↔ FR, favourite player.
-- The agent trace, with timings, on screen.
-- **"Inject a fabricated claim"** — QA refuses it, the system recovers, live.
-- `python -m pytest -q` → **42 passed**, offline, no keys.
-
-No CDN, no external requests: the page is served entirely from the repo.
+- Fan ↔ Analyst, EN ↔ ES ↔ FR, favourite player, and the agent trace with timings.
+- **"Inject a fabricated claim"** — QA refuses it and the system recovers, live.
+- `python -m pytest -q` → **42 passed**, offline, no keys, no CDN, no external requests.
 
 **The judge's version needs nothing.** `python -m itg.export` builds the same
 demo as a static site — five precomputed variants, inlined, no server, no key,
 no cloud account — and the repository publishes it on every push. The video
 below is that build, recorded.
+
+![The demo page: the pitch replay, the win-chance ribbon, the fan recap and the overlay cards](docs/demo-replay.png)
 
 ---
 
