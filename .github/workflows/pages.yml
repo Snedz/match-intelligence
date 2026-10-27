@@ -54,7 +54,12 @@ jobs:
         run: pip install agent-framework
 
       - name: Build the static demo
-        run: python -m itg.export --out _site
+        run: |
+          python -m itg.export --out _site
+          # The deck and the demo video travel with the site, so the judge link
+          # also carries them. The rules still want the video on a video host;
+          # these are the fallback links, not a substitute for it.
+          cp inside-the-game-deck.pdf inside-the-game-demo.mp4 _site/
 
       - name: Run the tests
         run: python -m pytest -q
