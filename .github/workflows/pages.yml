@@ -30,6 +30,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Enables Pages for this repository and exports the base path, exactly as
+      # GitHub's own static-pages starter workflow does. Without it the deploy
+      # job fails with "Get Pages site failed" unless somebody remembers to flip
+      # Settings -> Pages -> Build and deployment -> Source by hand -- and that
+      # demo link is the whole "free, unrestricted demo" requirement.
+      - uses: actions/configure-pages@v5
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -59,4 +66,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
