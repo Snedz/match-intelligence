@@ -1,0 +1,62 @@
+name: deploy-demo
+
+# Publishes the static build of the demo to GitHub Pages.
+#
+# The export is deterministic and offline: it precomputes five variants of one
+# seeded synthetic match and inlines them, so the published site needs no
+# server, no API, no key and no cloud account. A judge can open it directly.
+#
+# The Agent Framework graph is installed on a best-effort basis: if the heavy
+# extra install fails, the export still runs on the dependency-free pipeline
+# and the demo still deploys.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install the Agent Framework graph (best effort)
+        continue-on-error: true
+        run: pip install agent-framework
+
+      - name: Build the static demo
+        run: python -m itg.export --out _site
+
+      - name: Run the tests
+        run: python -m pytest -q
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -9,6 +9,12 @@ python -m itg.web
 ```
 Open http://127.0.0.1:8000 . The page replays a seeded synthetic match on a pitch at 30× (play, pause, scrub). Overlay cards and the win-chance ribbon read the pipeline JSON. Fan/Analyst, EN/ES/FR, and the favourite-player list re-render the story with the offline templates.
 
+The Microsoft Agent Framework graph orchestrator is a separate install, because it pulls in ~70 packages and the default install should stay fast:
+```bash
+pip install -r requirements-agent-framework.txt
+```
+Everything runs either way. Without the package, `itg/workflow.py` reports itself unavailable rather than pretending, the dependency-free pipeline is the orchestrator, and the trace records which one ran.
+
 QA recovery demo: http://127.0.0.1:8000/?inject=1 or the "Inject a fabricated claim" switch. The same flag is `GET /api/trace?seed=7&inject=1`. QA rejects the claim, Story falls back to the offline template, and QA accepts that recap. The trace lists Data → Analysis → WinProb → Story → QA with timings.
 
 ```bash
@@ -45,11 +51,11 @@ If a model call fails, the agent falls back to the grounded template. Copy `.env
 License: MIT.
 
 ## Win-chance agent (`itg/winprob.py`)
-Live home/draw/away chances that explain their own swings ("Harbor City FC win chance 39%→8%, tilted by a goal and a high-xG chance under sustained press"). Poisson model on remaining minutes; rate = blend of pre-match strength and observed xG. Fitted on 300 synthetic matches, tested on 300 held-out ones (`python3 -m itg.winprob backtest`):
+Live home/draw/away chances that explain their own swings ("Harbor City FC win chance 39%→8%, tilted by a goal and a high-xG chance under sustained press"). Poisson model on remaining minutes; rate = blend of pre-match strength and observed xG. Fitted on 300 synthetic matches, tested on **300 held-out** synthetic matches — each scored at seven time points, so **2,100 scored predictions** (`python3 -m itg.winprob backtest`):
 
 | Model | Brier (3-way) | Log-loss |
 |---|---|---|
 | Win-chance agent | **0.350** | **0.599** |
 | Score-only baseline | 0.390 | 0.673 |
 
-Reliability table in `predictions/winprob-backtest.json` (predicted vs actual within ~5 pts per bin). A 40-match smoke check in the tests must stay under a Brier of 0.40.
+Reliability table in `predictions/winprob-backtest.json` (predicted vs actual within 7 points per bin; the largest gap is 6.8 points, in the 0.7–0.8 bin. The per-bin counts are scored predictions, not matches.) A 40-match smoke check in the tests must stay under a Brier of 0.40.

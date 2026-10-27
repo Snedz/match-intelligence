@@ -1,8 +1,12 @@
+.DS_Store
 .env
 *.env
 __pycache__/
 .venv/
 .pytest_cache/
+*.pyc
+*.duckdb
+itg/web/exported/
 
 # Microsoft invitation redemption link (contains a ticket). Never commit.
 activation.txt

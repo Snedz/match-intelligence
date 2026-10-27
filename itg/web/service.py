@@ -6,7 +6,7 @@ Persona, language, and favourite player are rendered with the offline templates.
 from __future__ import annotations
 
 from itg.generator import generate_match
-from itg.pipeline import run
+from itg.workflow import WorkflowUnavailable, run_selected
 
 DURATION_S = 90 * 60
 SPEED = 30
@@ -17,6 +17,23 @@ def _favorite(value: str | None) -> str | None:
         return None
     text = value.strip()
     return text or None
+
+
+def _run_any(**kwargs):
+    """Run the configured orchestrator, never crash the demo on a judge.
+
+    The web view must not 500 because an optional package is missing. When the
+    Agent Framework graph was asked for and is not installed, fall back to the
+    dependency-free pipeline and record that in the result — the fallback is
+    reported, never silently presented as the graph.
+    """
+    try:
+        return run_selected(**kwargs)
+    except WorkflowUnavailable as exc:
+        from itg.pipeline import run as pipeline_run
+        result = pipeline_run(**kwargs)
+        result["orchestrator"] = f"pipeline (workflow unavailable: {exc})"
+        return result
 
 
 def _event(event: dict) -> dict:
@@ -58,7 +75,7 @@ def _roster(meta: dict, players: dict) -> list[dict]:
 def view(seed: int = 7, persona: str = "fan", language: str = "en",
          favorite: str | None = None, inject: bool = False) -> dict:
     chosen = _favorite(favorite)
-    result = run(
+    result = _run_any(
         seed=seed,
         persona=persona,
         language=language,

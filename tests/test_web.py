@@ -50,7 +50,12 @@ def test_endpoints_return_overlay_win_prob_and_trace(client):
     assert trace.status_code == 200
     steps = trace.json()["trace"]
     assert [step["agent"] for step in steps] == ["Data", "Analysis", "WinProb", "Story", "QA"]
-    assert [step["from"] for step in steps] == [None, "Data", "Analysis", "WinProb", "Story"]
+    # The five stages form a chain: each step names the stage it came from.
+    # The first step's origin depends on the orchestrator — None for the
+    # dependency-free pipeline, "workflow" for the Agent Framework graph.
+    origins = [step["from"] for step in steps]
+    assert origins[1:] == ["Data", "Analysis", "WinProb", "Story"]
+    assert origins[0] in (None, "workflow")
     assert all(step["status"] == "ok" and step["ms"] >= 0 for step in steps)
 
     match = client.get("/api/match", params={"seed": 7})

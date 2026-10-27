@@ -2,6 +2,18 @@ pytest
 fastapi
 uvicorn
 httpx2
-# optional, for Foundry mode:
-# agent-framework
-# azure-identity
+
+# The Microsoft Agent Framework graph orchestrator (itg/workflow.py) and the
+# Foundry model backend in itg/llm.py live in a separate file on purpose:
+# `agent-framework` pulls in ~70 packages, and a judge who runs
+#
+#     pip install -r requirements.txt
+#
+# should get a working install in seconds, not a half-gigabyte download.
+#
+#     pip install -r requirements-agent-framework.txt
+#
+# adds the graph. Everything runs either way: without it, itg/workflow.py
+# reports itself unavailable rather than pretending, the dependency-free
+# pipeline in itg/pipeline.py is the orchestrator, and the demo and the tests
+# still pass.

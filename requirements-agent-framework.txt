@@ -1,0 +1,13 @@
+-r requirements.txt
+
+# The Microsoft Agent Framework: the graph orchestrator (itg/workflow.py) and
+# the Foundry model backend (itg/llm.py). This is the hero technology of the
+# entry. It is heavy — expect a large download — so it is not in the default
+# requirements file.
+#
+#   pip install -r requirements-agent-framework.txt
+#
+agent-framework
+
+# Only needed to call a live Foundry project with AzureCliCredential.
+# azure-identity
