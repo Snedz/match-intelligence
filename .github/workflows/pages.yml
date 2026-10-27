@@ -36,6 +36,11 @@ jobs:
       # Settings -> Pages -> Build and deployment -> Source by hand -- and that
       # demo link is the whole "free, unrestricted demo" requirement.
       - uses: actions/configure-pages@v5
+        with:
+          # enablement: true is what turns Pages on for this repository.
+          # The default (false) only reads the configuration and fails with
+          # 'Get Pages site failed' on a repo where Pages was never enabled.
+          enablement: true
 
       - uses: actions/setup-python@v5
         with:
