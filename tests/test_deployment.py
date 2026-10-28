@@ -262,5 +262,12 @@ def test_the_definition_of_done_map_points_at_shots_that_exist():
     cited = set(re.findall(r"\| (\d+:\d{2}) \|", mapped))
     assert cited, "the definition-of-done map cites no timestamps"
 
+    # The video's YouTube description quotes the same timestamps, and a
+    # timestamp in it that is not a shot sends a judge to nothing.
+    upload = text.split("## 7b.")[1].split("## 8.")[0]
+    described = set(re.findall(r"^(\d+:\d{2})  ", upload, flags=re.M))
+    assert described, "the upload packet's description cites no timestamps"
+    cited |= described
+
     unknown = sorted(cited - shots)
     assert not unknown, "the map points at timestamps that are not shots: %s" % unknown
