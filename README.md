@@ -11,14 +11,17 @@ Requires **Python 3.9 or newer** (verified on 3.9.6 and 3.14.8). Open http://127
 
 Run the tests with the same install:
 ```bash
-python -m pytest -q     # 69 passed, 10 skipped
+python -m pytest -q     # green, offline, no keys
 ```
-The ten skips are the Microsoft Agent Framework graph. With the extra install
-below they run too: **77 passed, 0 skipped**.
+Ten of the tests are the Microsoft Agent Framework graph and are skipped
+unless that package is installed; the extra install below turns them on. The
+exact count is the badge on the repository — it moves every time a test is
+added, and a number in a document that nobody keeps in step is a number
+nobody should quote.
 
 The same suite runs on every push, on Python 3.9, 3.12 and 3.14 —
 `.github/workflows/tests.yml`. That matrix is exactly the set of interpreters
-it has been verified on by hand (69 passed / 10 skipped on each), so a green
+it has been verified on by hand (the same result on each), so a green
 run is a fact rather than a hope; a version is added only after it has been
 run locally.
 The 10 skips are the Microsoft Agent Framework graph, which needs the extra install below. `tests/test_requirements.py` pins the install contract: every third-party import in this repository has to be declared in `requirements.txt`, so the two commands above cannot silently drift apart.

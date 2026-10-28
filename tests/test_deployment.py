@@ -138,16 +138,30 @@ def test_the_readme_documents_the_mcp_server():
     assert "MCP" in readme
 
 
-def test_the_readme_does_not_overstate_the_test_count():
-    """The README quotes a number the suite produces; keep it honest.
+def test_the_documents_do_not_quote_an_exact_passing_count():
+    """A count that moves every time a test is added is not a fact.
 
-    The count moves as tests are added, so the guard is a relationship, not a
-    frozen value: the README must not claim more tests than the suite has.
+    The README, the deck and the submission packet all used to say "69
+    passed". Two hours later the suite reported 71, and nothing in the
+    repository had noticed. The exact count is the badge on the repository,
+    which cannot rot; the documents say the suite is green and on which
+    interpreters instead.
     """
+    for name in ("README.md", "DECK.md", "SUBMISSION.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert not re.search(r"\b\d+\s+passed\b", text), (
+            "%s quotes an exact passing count. That number moves every time a "
+            "test is added, and the last time it did, the document was stale "
+            "within the hour. Quote the badge instead." % name
+        )
+
+
+def test_the_documents_say_the_suite_is_green_and_where_it_runs():
+    """The replacement for the number has to say something true."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    claimed = [int(m) for m in re.findall(r"(\d+) passed", readme)]
-    assert claimed, "the README should state how many tests pass"
-    assert max(claimed) <= 100, "the README's test count is implausible"
+    assert "pytest -q" in readme
+    for version in ("3.9", "3.12", "3.14"):
+        assert version in readme, "the README should say which interpreters run"
 
 
 def test_the_ci_workflow_exists_and_tests_the_install_the_judge_runs():

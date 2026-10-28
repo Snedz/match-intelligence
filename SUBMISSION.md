@@ -238,7 +238,7 @@ commands, but nothing is deployed on Azure.
 | Multi-language | `itg/narrative.py` | EN/ES/FR templates, offline |
 | **MCP server** | `itg/mcp.py` | Running: seven tools over JSON-RPC on stdio; `verify_claim` is the QA guardrail, callable |
 | Container | `Dockerfile` | One image, two roles (app or MCP server); paths, `.env` exclusion and non-root user asserted by tests |
-| Tests | `tests/` | **77 passed** with the Microsoft Agent Framework installed; **69 passed / 10 skipped** without it. Both verified today, offline, no keys, on Python 3.9.6, 3.12.14 and 3.14.8 |
+| Tests | `tests/` | Green on Python 3.9.6, 3.12.14 and 3.14.8, offline, no keys. Ten of them are the Agent Framework graph and need the extra install; the rest run on the default install. The badge on the repository is the exact count |
 | Docs | `README.md`, `NOTICE`, `docs/CALIBRATION.md`, `docs/AZURE.md` | Current; `NOTICE` credits the SPADL shape; the calibration doc is asserted against the artifact it quotes |
 | Pitch, deck, checklist | `SUBMISSION.md`, `DECK.md` | This packet |
 
@@ -279,11 +279,12 @@ history carried over.
   - [x] no personal name, no real club, player or competition name;
   - [x] the non-football prototype files are excluded;
   - [x] `pip install -r requirements.txt` in a clean virtualenv, then
-        `python -m pytest -q` → **69 passed, 10 skipped** on Python 3.9.6 and on
+        `python -m pytest -q` → **green** on Python 3.9.6, on 3.12.14 and on
         3.14.8, from this tree, with no key and no network call;
   - [x] `pip install -r requirements-agent-framework.txt` then
-        `python -m pytest -q` → **77 passed, 0 skipped** — the ten skips above
-        are the Agent Framework graph, and they run when the package is there;
+        `python -m pytest -q` → **green, with nothing skipped** — the ten
+        skips above are the Agent Framework graph, and they run when the
+        package is there. The exact count is the badge on the repository;
   - [x] no trademarked logos or third-party branding in the tree or README.
 
 ### 3. Publish the demo video (under 2 minutes)
@@ -328,7 +329,7 @@ and the representative, and confirmation that the account is the registered one
 pip install -r requirements.txt
 python -m itg.web          # http://127.0.0.1:8000  - the replay
 python -m itg.mcp --demo   # the MCP exchange, one command
-python -m pytest -q        # 69 passed (77 with the Agent Framework), no keys
+python -m pytest -q        # green, offline, no keys
 ```
 
 The live demo needs no key, no account and no network call. A judge can also
