@@ -8,6 +8,11 @@ Entry for the Microsoft × Premier League *Inside the Game* hackathon, built by
 **Mission Winning**. Every club, player and event in the football pipeline is
 **synthetic** — win chance here is match intelligence, not a price or a wager.
 
+**Live demo:** <https://snedz.github.io/match-intelligence/> — the static build,
+no server, no key, no account. It carries the [1:18 demo video](https://snedz.github.io/match-intelligence/inside-the-game-demo.mp4)
+and the [14-page deck](https://snedz.github.io/match-intelligence/inside-the-game-deck.pdf)
+with it, and it is the same build the video shows.
+
 ## Run it (no keys, no cloud)
 ```bash
 pip install -r requirements.txt
