@@ -59,7 +59,16 @@ th code, td code { white-space: nowrap; font-size: 0.82em; }
 th { background: #f1f4f8; font-weight: 650; }
 tr:nth-child(even) td { background: #fafbfd; }
 hr { display: none; }
-img { display: block; max-width: 100%; max-height: 1.75in; margin: 0.10in 0 0.06in 0;
+/* Two things matter here, and both are about the image being a flex item
+   inside .slide (a flex column):
+     - align-self: flex-start stops the flex layout from stretching the
+       image across the column and squashing it into a wide strip;
+     - one constraint, not two. With both max-width and max-height the
+       browser applies them independently and the ratio is lost.
+   max-height alone keeps the ratio: the width follows the height. */
+img { display: block; max-height: 2.2in; width: auto; height: auto;
+      align-self: flex-start; flex-shrink: 0;
+      margin: 0.10in 0 0.06in 0;
       border: 1px solid #dbe2ea; border-radius: 6px; }
 .foot { margin-top: auto; font-size: 9.5pt; color: #8b97a6;
        padding-top: 0.1in; }
@@ -152,7 +161,17 @@ def md_to_html(md: str) -> str:
 
         m = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", stripped)
         if m:
-            out.append(f'<img src="{m.group(2)}" alt="{m.group(1)}">')
+            alt, src = m.group(1), m.group(2)
+            style = ""
+            if "|" in alt:
+                # "!alt|2.9in" sizes this image: a slide with room can take a
+                # taller image than the default cap, and one without room
+                # still fits.
+                alt, size = alt.rsplit("|", 1)
+                size = size.strip()
+                if size.endswith("in"):
+                    style = ' style="height:%s; width:auto; max-height:none"' % size
+            out.append(f'<img src="{src}" alt="{alt}"{style}>')
             i += 1
             continue
 
