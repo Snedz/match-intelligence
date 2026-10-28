@@ -65,6 +65,29 @@ def _response_text(response) -> str:
     return text.strip()
 
 
+def credential_mode() -> str:
+    """Which Azure credential the Foundry path would use.
+
+    "managed_identity" when the process is running inside Azure (Container
+    Apps, App Service, Functions all set IDENTITY_ENDPOINT or AZURE_CLIENT_ID),
+    and "cli" locally, where `az login` is how a developer authenticates.
+    """
+    if os.getenv("IDENTITY_ENDPOINT") or os.getenv("AZURE_CLIENT_ID"):
+        return "managed_identity"
+    return "cli"
+
+
+def _foundry_credential():
+    """The credential for the Foundry endpoint: keyless on Azure, the CLI here."""
+    if credential_mode() == "managed_identity":
+        from azure.identity import DefaultAzureCredential
+
+        return DefaultAzureCredential()
+    from azure.identity import AzureCliCredential
+
+    return AzureCliCredential()
+
+
 def complete(system: str, prompt: str, fallback: str) -> str:
     global _last_error
     _last_error = None
@@ -73,10 +96,9 @@ def complete(system: str, prompt: str, fallback: str) -> str:
         if b == "foundry":
             from agent_framework import Agent
             from agent_framework.foundry import FoundryChatClient
-            from azure.identity import AzureCliCredential
             agent = Agent(client=FoundryChatClient(project_endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"],
                                                    model=os.getenv("FOUNDRY_MODEL", "gpt-4o-mini"),
-                                                   credential=AzureCliCredential()), instructions=system)
+                                                   credential=_foundry_credential()), instructions=system)
             response = _run_coroutine(agent.run(prompt))
             text = _response_text(response)
             if not text:

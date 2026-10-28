@@ -11,7 +11,7 @@ Requires **Python 3.9 or newer** (verified on 3.9.6 and 3.14.8). Open http://127
 
 Run the tests with the same install:
 ```bash
-python -m pytest -q     # 37 passed, 10 skipped
+python -m pytest -q     # 67 passed, 10 skipped
 ```
 The 10 skips are the Microsoft Agent Framework graph, which needs the extra install below. `tests/test_requirements.py` pins the install contract: every third-party import in this repository has to be declared in `requirements.txt`, so the two commands above cannot silently drift apart.
 
@@ -34,6 +34,63 @@ python -m pytest -q
 
 The JSON includes `overlays`. Cards with `"type": "win_prob"` are the swings, each with a short reason and the claims QA checked against match state.
 
+## Ask the match — the MCP server (`itg/mcp.py`)
+
+The same match state, published to any MCP client. This is the integration
+surface: an agent can ask the match questions and check its own claims.
+
+```bash
+python -m itg.mcp            # speak MCP on stdio (JSON-RPC 2.0)
+python -m itg.mcp --demo     # one scripted exchange, printed
+python -m itg.mcp --list-tools
+```
+
+| Tool | What it answers |
+|---|---|
+| `get_match_state` | the shared match state: teams, score, events ingested, squad |
+| `get_key_moments` | the key moments, each with its reason and its recomputable claims |
+| `get_win_probability` | the win chance at a minute, and the factual cause of the swing |
+| `verify_claim` | **the guardrail, exposed** — is this sentence about the match true? |
+| `verify_overlay_claims` | recompute every number on every on-screen card from match state |
+| `get_agent_trace` | which agent ran, in which order, who handed off, what was rejected |
+| `get_player_profile` | one player: team, position, distance, top speed, carries, xT |
+
+`verify_claim` is the one to try first. Given a fabricated sentence it returns
+`accepted: false` and the reasons:
+
+```json
+{
+  "accepted": false,
+  "issues": [
+    "high-xG count 14 exceeds match state (4)",
+    "pressure count 223 exceeds match state (216)"
+  ],
+  "how": "the QA agent recomputed the claim from match state, it did not read it and judge it"
+}
+```
+
+It is hand-rolled JSON-RPC rather than the `mcp` SDK on purpose: the install
+path a judge takes is `pip install -r requirements.txt`, and a new dependency
+there is a new way for the entry to fail before it is seen. It adds nothing to
+the requirements, and `tests/test_mcp.py` asserts that it does not.
+
+## In a container
+
+```bash
+docker build -t mission-winning .
+docker run --rm -p 8000:8000 mission-winning          # the web app
+docker run --rm -i mission-winning python -m itg.mcp  # the MCP server
+```
+
+`docs/AZURE.md` has the Azure path for the same image — Container Apps for the
+app and the MCP server, Foundry with managed identity — with the exact `az`
+commands. **It is not deployed on Azure:** there is no subscription behind this
+entry, and that document says so in its first paragraph. The Dockerfile has
+not been built in this environment either, because Docker is not installed
+here; `tests/test_deployment.py` checks what it can (every path it copies
+exists, it copies no `.env`, it runs as a non-root user, its entrypoint is a
+real module).
+
 ## Architecture
 
 ```mermaid
@@ -45,6 +102,8 @@ flowchart LR
   S --> Q["QA agent<br/>fact-check score, reasons,<br/>distances vs MatchState"]
   Q -- "reject → grounded template" --> S
   Q --> O["Overlay JSON (timestamped)<br/>+ web UI"]
+  D --> X["MCP server<br/>the same state,<br/>for any agent or client"]
+  Q --> X
   M["Model chain<br/>Foundry (not wired — awaits Azure)<br/>→ OpenAI-compatible (Ollama)<br/>→ offline templates (default)"] -.-> S
 ```
 
@@ -83,3 +142,23 @@ Live home/draw/away chances that explain their own swings ("Harbor City FC win c
 | Score-only baseline | 0.390 | 0.673 |
 
 Reliability table in `predictions/winprob-backtest.json` (predicted vs actual within 7 points per bin; the largest gap is 6.8 points, in the 0.7–0.8 bin. The per-bin counts are scored predictions, not matches.) A 40-match smoke check in the tests must stay under a Brier of 0.40.
+
+The full method, the reliability table bin by bin, and what this measurement
+does and does not establish are in **[docs/CALIBRATION.md](docs/CALIBRATION.md)**.
+`tests/test_deployment.py` asserts that the numbers quoted there still match
+`predictions/winprob-backtest.json`, so the document cannot drift away from
+the artifact it was measured from.
+
+## What is where
+
+| | |
+|---|---|
+| `itg/pipeline.py` | the orchestrator: ingest → interpret → explain → render → personalize, with the QA retry |
+| `itg/mcp.py` | the MCP server over the same match state |
+| `itg/agents/` | Data, Analysis, Story and QA agents |
+| `itg/winprob.py` | the win-chance model and its backtest |
+| `itg/web/` | the replay page and the JSON API |
+| `docs/CALIBRATION.md` | how the win-chance number was measured |
+| `docs/AZURE.md` | the Azure path, and what is not deployed |
+| `SUBMISSION.md`, `DECK.md` | the pitch and the deck |
+| `inside-the-game-demo.mp4` | the 1:14 demo video (silent, 1600×900) |
