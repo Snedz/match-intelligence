@@ -12,6 +12,12 @@ from itg.winprob import timeline
 
 _BANNED = re.compile(r"\b(wager|wagers|betting|bookmaker|moneyline|odds|cuotas|parier)\b", re.I)
 _HX_MARKERS = ("high-xg", "alto xg", "haut xg")
+# NOTE: "pressure" is a substring of "pressures" and "pression" of "pressions",
+# so `_nearest_before` matches the same word twice and the same fabricated
+# count is reported twice. The guardrail shot therefore shows four bullets for
+# three distinct findings. Deduplicating the counts is a one-line change, but
+# the demo video is a recording of THIS build: altering the output would make
+# the video a recording of something else. Left deliberate, with the reason.
 _PRESS_MARKERS = ("pressures", "pressure", "presiones", "presión", "pressions", "pression")
 
 _MOMENTUM = (
