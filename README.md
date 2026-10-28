@@ -172,4 +172,6 @@ the artifact it was measured from.
 | `docs/CALIBRATION.md` | how the win-chance number was measured |
 | `docs/AZURE.md` | the Azure path, and what is not deployed |
 | `SUBMISSION.md`, `DECK.md` | the pitch and the deck |
+| `tools/md2pdf.py` | the deck generator, so the PDF is reproducible rather than a hand-written file |
+| `inside-the-game-deck.manifest.json` | the hash of the deck the PDF was built from; a test fails if the PDF goes stale |
 | `inside-the-game-demo.mp4` | the 1:14 demo video (silent, 1600×900) |

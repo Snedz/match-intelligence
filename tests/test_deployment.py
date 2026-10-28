@@ -193,3 +193,55 @@ def test_the_ci_matrix_has_no_interpreter_below_the_supported_floor():
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "3.9" in readme, "the README should state the supported floor"
+
+
+def test_the_deck_pdf_is_not_stale():
+    """A PDF is a binary; nothing in it says which markdown produced it.
+
+    The deck PDF ships in the repository and the judge reads it. If DECK.md
+    changes and the PDF is not regenerated, the deck quietly says something
+    the project no longer believes -- which is exactly what happened twice
+    today. The manifest records the hash of the deck the PDF was built from,
+    and this compares it against the deck in the tree.
+    """
+    import hashlib
+    import json
+
+    manifest_path = ROOT / "inside-the-game-deck.manifest.json"
+    pdf_path = ROOT / "inside-the-game-deck.pdf"
+    deck_path = ROOT / "DECK.md"
+    assert manifest_path.exists(), "the deck manifest is missing"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    digest = hashlib.sha256(deck_path.read_bytes()).hexdigest()
+    assert manifest["deck_sha256"] == digest, (
+        "the deck PDF was built from a different DECK.md -- regenerate it with "
+        "python tools/md2pdf.py DECK.md inside-the-game-deck.pdf '<footer>'"
+    )
+    assert manifest["deck"] == deck_path.name
+    assert manifest["generator"] == "tools/md2pdf.py"
+
+
+def test_the_deck_pdf_has_one_page_per_slide():
+    """The PDF and the manifest have to agree on how many slides there are."""
+    import json
+
+    data = (ROOT / "inside-the-game-deck.pdf").read_bytes()
+    pages = len(re.findall(rb"/Type\s*/Page[^s]", data))
+    manifest = json.loads((ROOT / "inside-the-game-deck.manifest.json").read_text(encoding="utf-8"))
+    assert pages == manifest["slides"], (
+        "the deck PDF has %d pages but the manifest says %d slides" % (pages, manifest["slides"])
+    )
+
+
+def test_the_deck_generator_ships_with_the_repository():
+    """A PDF nobody can regenerate is a hand-written file in disguise.
+
+    The generator has to be in the repository, not only on the machine that
+    built the PDF, or a judge has no way to check the deck against the deck.
+    """
+    generator = ROOT / "tools" / "md2pdf.py"
+    assert generator.exists(), "tools/md2pdf.py is missing"
+    text = generator.read_text(encoding="utf-8")
+    assert "def main" in text
+    assert "write_manifest" in text

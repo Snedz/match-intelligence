@@ -211,9 +211,8 @@ python -m itg.mcp --demo                                # the MCP exchange above
   the favourite-player mode, the agent trace close-up, and the MCP exchange.
 
 **The judge's version needs nothing.** `python -m itg.export` builds the same
-demo as a static site — five precomputed variants, inlined, no server, no key,
-no cloud account — and the repository publishes it on every push. The video
-below is that build, recorded.
+demo as a static site — five precomputed variants, inlined, no server, no key
+— and the repository publishes it on every push. The video is that build.
 
 ![The demo page: the pitch replay, the win-chance ribbon, the fan recap and the overlay cards](docs/demo-replay.png)
 

@@ -40,16 +40,16 @@ th code, td code { white-space: nowrap; font-size: 0.82em; }
 th { background: #f1f4f8; font-weight: 650; }
 tr:nth-child(even) td { background: #fafbfd; }
 hr { display: none; }
-img { display: block; max-width: 100%; max-height: 2.55in; margin: 0.10in 0 0.06in 0;
+img { display: block; max-width: 100%; max-height: 1.75in; margin: 0.10in 0 0.06in 0;
       border: 1px solid #dbe2ea; border-radius: 6px; }
 .foot { margin-top: auto; font-size: 9.5pt; color: #8b97a6;
        padding-top: 0.1in; }
 </style></head><body><section class="slide"><h1>Mission Winning — slide deck</h1>
 <p><strong>Inside the Game hackathon (Microsoft, 2026) · explainable match intelligence</strong> Mission Winning · synthetic football only — the fictional Harbor Invitational</p>
-<p>Thirteen slides. Every number here is measured and every file cited is in the repository. Two known gaps — repository visibility and the Azure account — are stated on slide 13, not buried.</p><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<p>Thirteen slides. Every number here is measured and every file cited is in the repository. Two known gaps — repository visibility and the Azure account — are stated on slide 13, not buried.</p><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>1. The problem</h2>
 <p><strong>A match gives you numbers. The viewer wants the reason.</strong></p>
-<ul><li>Live football tells you a shot was 0.31 xG and the ribbon moved 12 points.</li><li>It does not tell you <em>why</em>, and the broadcaster still has to write that line.</li><li>Two audiences, one match: an analyst wants xG, pass difficulty and xT; a casual fan wants one sentence. Both want it now, in their language.</li><li>And the reason is where generated commentary invents things.</li></ul><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<ul><li>Live football tells you a shot was 0.31 xG and the ribbon moved 12 points.</li><li>It does not tell you <em>why</em>, and the broadcaster still has to write that line.</li><li>Two audiences, one match: an analyst wants xG, pass difficulty and xT; a casual fan wants one sentence. Both want it now, in their language.</li><li>And the reason is where generated commentary invents things.</li></ul><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>2. What we built</h2>
 <p><strong>One pipeline, five stages — the shape the challenge asks for.</strong></p>
 <table><thead><tr><th>Stage</th><th>What happens</th></tr></thead><tbody>
@@ -58,7 +58,7 @@ img { display: block; max-width: 100%; max-height: 2.55in; margin: 0.10in 0 0.06
 <tr><td><strong>Explain</strong></td><td>Every win-chance swing gets a factual reason from that state</td></tr>
 <tr><td><strong>Render</strong></td><td>Timestamped overlay cards + win-chance ribbon, replayed at 30×</td></tr>
 <tr><td><strong>Personalize</strong></td><td>Fan or analyst · English, Spanish, French · favourite player</td></tr>
-</tbody></table><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+</tbody></table><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>3. The five agents, one shared state</h2>
 <table><thead><tr><th>Agent</th><th>File</th><th>Role</th></tr></thead><tbody>
 <tr><td>Data</td><td><code>itg/agents/data_agent.py</code></td><td>Streams events into shared match state</td></tr>
@@ -67,11 +67,11 @@ img { display: block; max-width: 100%; max-height: 2.55in; margin: 0.10in 0 0.06
 <tr><td>Story</td><td><code>itg/agents/story_agent.py</code></td><td>Persona, language, favourite player</td></tr>
 <tr><td>QA</td><td><code>itg/agents/qa_agent.py</code></td><td>Recomputes every claim; rejects wagering language</td></tr>
 </tbody></table>
-<ul><li>One state, one query surface (<code>itg/facts.py</code>) — which is <em>why</em> QA can re-derive any card.</li><li>Handoffs are recorded: each step in the trace names its predecessor.</li></ul><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<ul><li>One state, one query surface (<code>itg/facts.py</code>) — which is <em>why</em> QA can re-derive any card.</li><li>Handoffs are recorded: each step in the trace names its predecessor.</li></ul><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>4. The QA guarantee — the strongest idea here</h2>
 <p><strong>We do not ask whether the sentence sounds right. We recompute it.</strong></p>
 <ul><li>Every card carries machine-readable claims: high-xG counts, pressure counts, goals and who scored, xG added, momentum windows, pass difficulty, shot identity, clock and score.</li><li>QA re-derives each one <strong>from match state</strong> and compares. Unknown claim kinds are rejected.</li><li>Wagering language is rejected by pattern match.</li><li>The recap never reaches the screen on an unverified claim.</li></ul>
-<p><code>itg/agents/qa_agent.py</code> — 8 claim kinds recomputed, not one prompt.</p><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<p><code>itg/agents/qa_agent.py</code> — 8 claim kinds recomputed, not one prompt.</p><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>5. Failure is visible, and recovered</h2>
 <p><strong>A rejected claim is a feature, not a log line.</strong></p>
 <p>Verified run, seed 7, <code>?inject=1</code>:</p>
@@ -82,11 +82,11 @@ QA     | rejected       | high-xG count 9 exceeds match state (4)
 Story  | template_fallback | offline template restored
 QA     | ok             | template recap accepted</code></pre>
 <ul><li>The failure is on the demo screen, in the trace panel, with its reasons.</li><li>Recovery is a designed edge: QA reject → Story on the offline template only → QA re-checks.</li></ul>
-<img src="docs/demo-agent-trace.png" alt="The agent trace: Story injected, QA rejected, Story fell back, QA accepted"><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<img src="docs/demo-agent-trace.png" alt="The agent trace: Story injected, QA rejected, Story fell back, QA accepted"><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>6. Calibrated, not vibes</h2>
 <p><strong>Brier 0.350 vs 0.390 — on held-out matches, not on the demo seed.</strong></p>
 <ul><li>Model: Poisson on remaining minutes; rate blends a pre-match strength prior with observed xG per minute. Two knobs, both visible.</li><li>Fitted by grid search on 300 synthetic matches, scored on <strong>300 held-out</strong> synthetic matches — seven time points each, so 2,100 scored predictions.</li><li>Brier <strong>0.3504</strong> / log-loss <strong>0.5986</strong></li><li>Score-only baseline (no strength, no xG): <strong>0.3899</strong> / <strong>0.6727</strong></li><li>Reliability table: predicted vs actual within 7 points in every decile (largest gap 6.8 points). Bin counts are predictions, not matches.</li><li>A 40-match smoke check runs in the test suite and must stay under Brier 0.40.</li></ul>
-<p><code>itg/winprob.py</code> · <code>predictions/winprob-backtest.json</code> · the method, the reliability table bin by bin, and what this does and does not establish: <strong><code>docs/CALIBRATION.md</code></strong></p><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<p><code>itg/winprob.py</code> · <code>predictions/winprob-backtest.json</code> · the method, the reliability table bin by bin, and what this does and does not establish: <strong><code>docs/CALIBRATION.md</code></strong></p><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>7. Ask the match — the MCP server</h2>
 <p><strong>The same state, published to any agent. No key, no cloud, no account.</strong></p>
 <pre><code>$ python -m itg.mcp --demo
@@ -103,15 +103,15 @@ QA     | ok             | template recap accepted</code></pre>
 <tr><td><code>get_agent_trace</code></td><td>the handoffs; what was rejected and recovered</td></tr>
 <tr><td><code>get_player_profile</code></td><td>one player: distance, speed, carries, xT</td></tr>
 </tbody></table>
-<ul><li>JSON-RPC 2.0 over stdio, <strong>seven tools</strong>, and it adds <strong>nothing</strong> to the install a judge runs. The guardrail is a tool an agent can call, not internal plumbing. <code>itg/mcp.py</code> · <code>tests/test_mcp.py</code></li></ul><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<ul><li>JSON-RPC 2.0 over stdio, <strong>seven tools</strong>, and it adds <strong>nothing</strong> to the install a judge runs. The guardrail is a tool an agent can call, not internal plumbing. <code>itg/mcp.py</code> · <code>tests/test_mcp.py</code></li></ul><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>8. What an explanation actually looks like</h2>
 <p><strong>A real card from the running demo (seed 7):</strong></p>
 <blockquote><p>10&#x27;→15&#x27;: Harbor City FC win chance <strong>39%→8%</strong>, tilted to Northgate United by a goal by Vidal; 1 high-xG chance under sustained press (10 pressures).</p></blockquote>
-<ul><li>The number is computed; the reason is <strong>re-derived from state</strong> before render.</li><li>The same card appears in English, Spanish and French.</li><li>Match intelligence, not a price: no odds, no wagering — and the QA agent blocks that language.</li></ul><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<ul><li>The number is computed; the reason is <strong>re-derived from state</strong> before render.</li><li>The same card appears in English, Spanish and French.</li><li>Match intelligence, not a price: no odds, no wagering — and the QA agent blocks that language.</li></ul><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>9. Personalize — two audiences, three languages</h2>
-<ul><li><strong>Fan:</strong> the moment and the reason, one line each.</li><li><strong>Analyst:</strong> adds xG, pass accuracy, mean pass difficulty, xT.</li><li><strong>EN / ES / FR</strong> — the challenge names multi-language storytelling; this is built into the templates, not bolted on.</li><li><strong>Favourite player:</strong> distance covered, top speed, carries — from the generated player tracking, not a lookup.</li><li>22-player team sheet; a player who is not on it says so, instead of inventing a line for them.</li></ul><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<ul><li><strong>Fan:</strong> the moment and the reason, one line each.</li><li><strong>Analyst:</strong> adds xG, pass accuracy, mean pass difficulty, xT.</li><li><strong>EN / ES / FR</strong> — the challenge names multi-language storytelling; this is built into the templates, not bolted on.</li><li><strong>Favourite player:</strong> distance covered, top speed, carries — from the generated player tracking, not a lookup.</li><li>22-player team sheet; a player who is not on it says so, instead of inventing a line for them.</li></ul><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>10. Synthetic football, honestly</h2>
-<ul><li>Our own seeded possession-chain simulator: pass, carry, shot, tackle, pressure, possession change, goal — with metadata, player speed and distance.</li><li>Same seed → same match. A test asserts no real club or competition name appears anywhere in a generated match.</li><li>xT is a location function written for this project, <strong>not</strong> fit on real matches. On-ball fields follow the SPADL shape, credited in <code>NOTICE</code> (MIT).</li><li>Fictional Harbor Invitational, Harbor City FC and Northgate United. <strong>No real footage, no real data, no real club.</strong></li></ul><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<ul><li>Our own seeded possession-chain simulator: pass, carry, shot, tackle, pressure, possession change, goal — with metadata, player speed and distance.</li><li>Same seed → same match. A test asserts no real club or competition name appears anywhere in a generated match.</li><li>xT is a location function written for this project, <strong>not</strong> fit on real matches. On-ball fields follow the SPADL shape, credited in <code>NOTICE</code> (MIT).</li><li>Fictional Harbor Invitational, Harbor City FC and Northgate United. <strong>No real footage, no real data, no real club.</strong></li></ul><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>11. Microsoft and Azure — wired vs planned</h2>
 <table><thead><tr><th></th><th>Status</th></tr></thead><tbody>
 <tr><td>Microsoft Agent Framework (<code>agent-framework</code>)</td><td><strong>Wired, in two places</strong>: the orchestration graph in <code>itg/workflow.py</code> — the default orchestrator — and the model backend in <code>itg/llm.py</code> (<code>Agent</code> + <code>FoundryChatClient</code>, selected by <code>FOUNDRY_PROJECT_ENDPOINT</code>)</td></tr>
@@ -122,17 +122,17 @@ QA     | ok             | template recap accepted</code></pre>
 <tr><td>Azure Container Apps</td><td><strong>Planned</strong>, not deployed — <code>docs/AZURE.md</code> has the exact <code>az</code> commands, and the <code>Dockerfile</code> is the image they build</td></tr>
 <tr><td>Azure MCP, Fabric, Copilot agent mode</td><td><strong>Not used</strong></td></tr>
 </tbody></table>
-<ul><li>We would rather show you the path that runs than the path we wish ran.</li></ul><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<ul><li>We would rather show you the path that runs than the path we wish ran.</li></ul><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>12. The demo</h2>
 <pre><code>pip install -r requirements.txt &amp;&amp; python -m itg.web    # http://127.0.0.1:8000
 python -m itg.mcp --demo                                # the MCP exchange above</code></pre>
 <ul><li>Pitch replay at 30×, play / pause / scrub, overlay cards, win-chance ribbon.</li><li>Fan ↔ Analyst, EN ↔ ES ↔ FR, favourite player, and the agent trace with timings.</li><li><strong>&quot;Inject a fabricated claim&quot;</strong> — QA refuses it and the system recovers, live.</li><li><code>python -m pytest -q</code> → green on Python 3.9, 3.12 and 3.14, offline, no keys, no CDN, no external requests. Ten of the tests are the Agent Framework graph and need the extra install; the rest run on the default install.</li><li>The 1:18 video is the static export, recorded: the five stages named on screen, the favourite-player mode, the agent trace close-up, and the MCP exchange.</li></ul>
-<p><strong>The judge&#x27;s version needs nothing.</strong> <code>python -m itg.export</code> builds the same demo as a static site — five precomputed variants, inlined, no server, no key, no cloud account — and the repository publishes it on every push. The video below is that build, recorded.</p>
-<img src="docs/demo-replay.png" alt="The demo page: the pitch replay, the win-chance ribbon, the fan recap and the overlay cards"><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section>
+<p><strong>The judge&#x27;s version needs nothing.</strong> <code>python -m itg.export</code> builds the same demo as a static site — five precomputed variants, inlined, no server, no key — and the repository publishes it on every push. The video is that build.</p>
+<img src="docs/demo-replay.png" alt="The demo page: the pitch replay, the win-chance ribbon, the fan recap and the overlay cards"><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section>
 <section class="slide"><h2>13. Where it lands, what is missing, what we ask</h2>
 <p><strong>Where it lands.</strong> A timestamped, machine-readable overlay feed — the shape a broadcast renderer consumes — localized, with a guardrail that re-derives every number before it is shown.</p>
 <p><strong>What is not done, stated plainly</strong></p>
 <ul><li><strong>No Azure account exists yet</strong>, so Foundry is wired but unconnected, nothing is deployed on Azure, and the model backend has never run against a live endpoint. The <code>Dockerfile</code> has not been built here either, because Docker is not installed in the build environment.</li><li>This repository is the <strong>clean export</strong> of the build: the private working repository&#x27;s history contained an invitation redemption link, and it is in no commit here.</li></ul>
 <p><strong>What we ask</strong></p>
 <ul><li><strong>Category: Best Multi-Agent Orchestration</strong> — distinct roles, shared state, recorded handoffs, and failure recovery a single agent would not give you. The trace is on the video screen, not in a log file.</li><li><strong>Grand Prize: First Place</strong> as the overall entry.</li><li>We are <strong>not</strong> entering the Foundry category until we can demonstrate it.</li></ul>
-<blockquote><p>The one thing to take away: <strong>an explanation that is not recomputed is a caption.</strong> Ours is checked against match state before anyone sees it — and when it fails, you watch it fail and recover. Then any agent can ask the match the same question, over MCP, and get the same checked answer.</p></blockquote><div class="foot">Mission Winning · Inside the Game Hackathon 2026 · Microsoft × Premier League</div></section></body></html>
+<blockquote><p>The one thing to take away: <strong>an explanation that is not recomputed is a caption.</strong> Ours is checked against match state before anyone sees it — and when it fails, you watch it fail and recover. Then any agent can ask the match the same question, over MCP, and get the same checked answer.</p></blockquote><div class="foot">Mission Winning · Inside the Game 2026 · Microsoft × Premier League</div></section></body></html>
