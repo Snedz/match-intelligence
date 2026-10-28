@@ -3,9 +3,9 @@
 **Inside the Game hackathon (Microsoft, 2026) · explainable match intelligence**
 Mission Winning · synthetic football only — the fictional Harbor Invitational
 
-Thirteen slides. Every number here is measured and every file cited is in the
-repository. Two known gaps — repository visibility and the Azure account — are
-stated on slide 13, not buried.
+Every number here is measured and every file cited is in the repository. Two
+known gaps — repository visibility and the Azure account — are stated on the
+last slide, not buried.
 
 ---
 
