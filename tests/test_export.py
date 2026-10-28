@@ -204,3 +204,29 @@ def test_check_mode_reports_drift(tmp_path, site):
     stale.mkdir()
     (stale / "index.html").write_text("<html>old</html>", encoding="utf-8")
     assert export.main(["--check", "--out", str(stale)]) == 1
+
+
+def test_the_exported_page_points_the_judge_at_the_rest_of_the_entry(site):
+    """The demo URL is what a judge opens; it has to lead somewhere.
+
+    The export carries the deck, the video and the repository next to it, and
+    it is the only artifact that does, so the exported footer links to all
+    three and names the MCP server.
+    """
+    html = (site / "index.html").read_text(encoding="utf-8")
+    assert 'href="inside-the-game-demo.mp4"' in html
+    assert 'href="inside-the-game-deck.pdf"' in html
+    assert "github.com/Snedz/match-intelligence" in html
+    assert "python -m itg.mcp --demo" in html
+    assert "calibrated on" in html
+
+
+def test_the_live_page_carries_no_dead_links():
+    """The live app serves the app, not the deck or the video.
+
+    Those links would 404 there, so only the export gets them.
+    """
+    live = (ROOT / "itg" / "web" / "static" / "index.html").read_text(encoding="utf-8")
+    assert 'href="inside-the-game-demo.mp4"' not in live
+    assert 'href="inside-the-game-deck.pdf"' not in live
+    assert "python -m itg.mcp --demo" not in live

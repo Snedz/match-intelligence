@@ -65,6 +65,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -327,9 +328,33 @@ def patch_app_js(source: str, site_data: dict) -> str:
     return rewrite_static_paths(text)
 
 
+EXPORT_FOOTER = """
+    <p>The reason is computed, not written: every number on screen is re-derived
+    from match state before it is shown, and the win chance is calibrated on
+    held-out matches.</p>
+    <p><a href="inside-the-game-demo.mp4">Demo video (1:18)</a> &middot;
+    <a href="inside-the-game-deck.pdf">Slide deck (PDF)</a> &middot;
+    <a href="https://github.com/Snedz/match-intelligence">Repository</a> &middot;
+    the same match state over MCP: <code>python -m itg.mcp --demo</code></p>"""
+
+
 def patch_index_html(source: str) -> str:
-    """Make the asset paths of the live page relative to the export folder."""
-    return rewrite_static_paths(source)
+    """Make the asset paths relative, and point the judge at the rest of the entry.
+
+    The live page keeps a plain footer, because the live app serves the app and
+    not the deck or the video. The export is the artifact a judge opens from a
+    URL, and it is the one place they can reach the video, the deck, the
+    repository and the MCP server, so the export is where the links go.
+    """
+    text = rewrite_static_paths(source)
+    if "Fictional clubs only" not in text:
+        return text
+    return re.sub(
+        r"(<p>Synthetic match\. Fictional clubs only\.[^<]*</p>)",
+        lambda match: match.group(1) + EXPORT_FOOTER,
+        text,
+        count=1,
+    )
 
 
 def build_files() -> dict[str, bytes]:
