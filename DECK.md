@@ -118,25 +118,23 @@ reliability table bin by bin, and what this does and does not establish:
 $ python -m itg.mcp --demo
 
 > tools/call verify_claim
-  claim    "Harbor City FC 0-2 Northgate United. Win chance 99%→1% on
-            14 high-xG chances under 223 pressures."
   accepted false
   issue    - high-xG count 14 exceeds match state (4)
-  issue    - pressure count 223 exceeds match state (216)
 ```
 
 | Tool | What it answers |
 |---|---|
-| `get_match_state` · `get_key_moments` · `get_win_probability` | the match, the moments, the number and its cause |
+| `get_match_state` | the match: teams, score, events ingested, squad |
+| `get_key_moments` | the key moments, each with its reason and its claims |
+| `get_win_probability` | the win chance at a minute, and why it moved |
 | `verify_claim` | **is this sentence about the match true?** |
 | `verify_overlay_claims` | recompute every number on every card |
-| `get_agent_trace` · `get_player_profile` | the handoffs; one player's numbers |
+| `get_agent_trace` | the handoffs; what was rejected and recovered |
+| `get_player_profile` | one player: distance, speed, carries, xT |
 
-- JSON-RPC 2.0 over stdio. **Seven tools**, and it adds **nothing** to the
-  install a judge runs — a test asserts that.
-- The guardrail is not internal plumbing: it is a tool an agent can call.
-
-`itg/mcp.py` · `tests/test_mcp.py`
+- JSON-RPC 2.0 over stdio, **seven tools**, and it adds **nothing** to the install
+  a judge runs. The guardrail is a tool an agent can call, not internal plumbing.
+  `itg/mcp.py` · `tests/test_mcp.py`
 
 ---
 
@@ -206,7 +204,8 @@ python -m itg.mcp --demo                                # the MCP exchange above
 - Pitch replay at 30×, play / pause / scrub, overlay cards, win-chance ribbon.
 - Fan ↔ Analyst, EN ↔ ES ↔ FR, favourite player, and the agent trace with timings.
 - **"Inject a fabricated claim"** — QA refuses it and the system recovers, live.
-- `python -m pytest -q` → **67 passed**, offline, no keys, no CDN, no external requests.
+- `python -m pytest -q` → **67 passed** (10 more with the Agent Framework
+  installed: **77**), offline, no keys, no CDN, no external requests.
 - The 1:18 video is the static export, recorded: the five stages named on screen,
   the favourite-player mode, the agent trace close-up, and the MCP exchange.
 
