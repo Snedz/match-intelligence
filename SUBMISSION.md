@@ -222,8 +222,10 @@ transforming synthetic football events into explainable match intelligence,
 narratives and accessible personalized experiences for fans, analysts and
 broadcasters — which is the shape of the entry.
 
-**Why this category, given the field.** 2,026 people registered and 758
-projects are listed, and "explainable match intelligence from synthetic events"
+**Why this category, given the field.** 2,026 people registered, and the
+challenge carries several hundred projects — 794 when this was written, and
+still rising until the deadline, so read the live count on the challenge page
+rather than this number. "Explainable match intelligence from synthetic events"
 is the most common description in it. Three things separate this entry from
 the rest of that crowd, and all three are checkable rather than claimed:
 

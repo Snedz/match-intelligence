@@ -204,17 +204,15 @@ python -m itg.mcp --demo                                # the MCP exchange above
 - Pitch replay at 30×, play / pause / scrub, overlay cards, win-chance ribbon.
 - Fan ↔ Analyst, EN ↔ ES ↔ FR, favourite player, and the agent trace with timings.
 - **"Inject a fabricated claim"** — QA refuses it and the system recovers, live.
-- `python -m pytest -q` → green on Python 3.9, 3.12 and 3.14, offline, no
-  keys, no CDN, no external requests. Ten of the tests are the Agent Framework
-  graph and need the extra install; the rest run on the default install.
-- The 1:18 video is the static export, recorded: the five stages named on screen,
-  the favourite-player mode, the agent trace close-up, and the MCP exchange.
+- `python -m pytest -q` → green on Python 3.9, 3.12 and 3.14, offline, no keys.
+- The 1:18 video is the static export, recorded — the five stages, the agent
+  trace, the MCP exchange.
 
 **The judge's version needs nothing.** `python -m itg.export` builds the same
 demo as a static site — five precomputed variants, inlined, no server, no key
 — and the repository publishes it on every push. The video is that build.
 
-![The demo page: the pitch replay, the win-chance ribbon, the fan recap and the overlay cards](docs/demo-replay.png)
+![The demo page: the pitch replay, the win-chance ribbon, the fan recap and the overlay cards|1.8in](docs/demo-replay.png)
 
 ---
 

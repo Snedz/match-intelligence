@@ -1,6 +1,6 @@
 {
   "deck": "DECK.md",
-  "deck_sha256": "f69cf2ac1b8ccad05a5700ad5a5bc68f65321f3dc5df1625dd83c3861e3c76cb",
+  "deck_sha256": "20b9e3fb0c293d942dd27c787ee5a162984f061b29bccf4e58886d7b492a7f29",
   "generator": "tools/md2pdf.py",
   "pdf": "inside-the-game-deck.pdf",
   "slides": 14

@@ -229,17 +229,28 @@ def main() -> int:
     html_path.write_text(doc, encoding="utf-8")
 
     # Copy referenced images next to the HTML so the relative src resolves.
+    # A src that does not exist renders as a broken-image icon in the PDF and
+    # the render still exits 0, so it is refused here instead.
     base = Path(sys.argv[1]).parent
-    for src in set(re.findall(r'<img src="([^"]+)"', doc)):
+    missing = []
+    for src in sorted(set(re.findall(r'<img src="([^"]+)"', doc))):
         src_path = base / src
-        if src_path.exists():
-            dest = html_path.parent / src
-            if src_path.resolve() == dest.resolve():
-                # The HTML is already next to the image: copying it onto
-                # itself raises SameFileError and the render never happens.
-                continue
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src_path, dest)
+        if not src_path.exists():
+            missing.append(src)
+            continue
+        dest = html_path.parent / src
+        if src_path.resolve() == dest.resolve():
+            # The HTML is already next to the image: copying it onto
+            # itself raises SameFileError and the render never happens.
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_path, dest)
+    if missing:
+        print("!! these images do not exist, so the PDF would carry broken "
+              "image icons:", file=sys.stderr)
+        for src in missing:
+            print("   %s" % src, file=sys.stderr)
+        return 1
 
     cmd = [CHROME, "--headless", "--disable-gpu", "--no-sandbox",
            "--no-pdf-header-footer", "--print-to-pdf=" + sys.argv[2],
