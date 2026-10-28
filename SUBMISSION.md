@@ -18,6 +18,23 @@ document, in the deck, or in the working tree.
 
 ## 1. Project Pitch (copy-paste ready)
 
+### 1a. The short pitch — use this if the field has a length limit
+
+**711 characters.** Paste this one when the form will not take the long pitch.
+
+> **Mission Winning — explainable match intelligence for synthetic football.**
+> A five-agent pipeline turns a live stream of synthetic match events into
+> broadcast-ready overlays and localized recaps: Ingest, Interpret, Explain,
+> Render, Personalize. The differentiator is that the reason is computed, not
+> written: every number on screen is re-derived from match state before it is
+> shown, and when a claim fails, the rejection and the recovery are on screen
+> rather than in a log. The win chance is calibrated on 300 held-out synthetic
+> matches (Brier 0.3504 against 0.3899 for a baseline). Built on the Microsoft
+> Agent Framework, published over MCP, runs offline with no keys. Not deployed
+> on Azure — no subscription.
+
+### 1b. The long pitch — use this if the field will take it
+
 > **Mission Winning — explainable match intelligence for synthetic football.**
 >
 > **What we built.** A five-agent pipeline that turns a live stream of synthetic
@@ -69,6 +86,31 @@ document, in the deck, or in the working tree.
 > agent asks whether a sentence about the match is true, and `verify_claim`
 > answers `false` with the reasons — *"high-xG count 14 exceeds match state
 > (4)"*. The guardrail is not internal plumbing; it is a tool anyone can call.
+
+
+---
+
+## 1c. The brief's definition of done, point by point
+
+The challenge brief lists what a judge should see. Here is where each of
+those seven things is, so a judge does not have to find them.
+
+| The brief asks for | Where it is | At |
+|---|---|---|
+| Events ingested live | the replay on the pitch, 1,970 events in one shared match state | 0:07 |
+| Stats and state updating in real time | the win-chance ribbon under the pitch, moving with the match | 0:19 |
+| At least one explained key moment with "why it matters" | the overlay card: *"Harbor City FC win chance 39%→8%, tilted to Northgate United by a goal by Vidal; 1 high-xG chance under sustained press (10 pressures)"* | 0:19 |
+| That insight rendered on screen | the same card, on the pitch, over the replay | 0:19 |
+| The same moment shown differently for fan vs analyst | the analyst persona shot | 0:34 |
+| A short automated recap, plus a second language | the fan recap, then the Spanish shot | 0:39 |
+| Clear Microsoft AI usage | the agent trace: Data → Analysis → WinProb → Story → QA → Story → QA, each with its handoff and its timing | 0:49 |
+
+Plus the two the brief's stage list names but the demo list does not:
+
+| The brief asks for | Where it is | At |
+|---|---|---|
+| The favourite-player mode | Lindqvist's actions drawn on the pitch, the one you pick | 0:44 |
+| An agent-facing surface | the MCP server: `verify_claim` rejecting a fabricated sentence | 1:00 |
 
 ---
 

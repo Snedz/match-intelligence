@@ -245,3 +245,22 @@ def test_the_deck_generator_ships_with_the_repository():
     text = generator.read_text(encoding="utf-8")
     assert "def main" in text
     assert "write_manifest" in text
+
+
+def test_the_definition_of_done_map_points_at_shots_that_exist():
+    """The map sends a judge to a timestamp; the timestamp has to be a shot.
+
+    The video gets re-rendered, and the shot list moves with it. A map that
+    sends a judge to 0:41 when there is no shot at 0:41 is worse than no map.
+    """
+    text = (ROOT / "SUBMISSION.md").read_text(encoding="utf-8")
+    shot_list = text.split("## 7. Demo video shot list")[1].split("## 8.")[0]
+    shots = set(re.findall(r"\| (\d+:\d{2}) \|", shot_list))
+    assert shots, "could not read the shot list"
+
+    mapped = text.split("## 1c.")[1].split("## 2.")[0]
+    cited = set(re.findall(r"\| (\d+:\d{2}) \|", mapped))
+    assert cited, "the definition-of-done map cites no timestamps"
+
+    unknown = sorted(cited - shots)
+    assert not unknown, "the map points at timestamps that are not shots: %s" % unknown
