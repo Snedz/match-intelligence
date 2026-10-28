@@ -309,3 +309,36 @@ def test_the_agent_guide_says_the_rules_that_actually_hold():
         "the guide must tell the reader that nothing here is deployed on Azure, "
         "and where that is stated"
     )
+
+
+def test_every_dependency_is_disclosed_in_the_notice_with_a_licence():
+    """Rule 4.11 lets us use open-source software, provided we comply with
+    its licence. A package added to requirements without a NOTICE entry is a
+    licence gap, so the suite refuses to let one in silently."""
+    notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+
+    declared = set()
+    for req in ("requirements.txt", "requirements-agent-framework.txt"):
+        for raw in (ROOT / req).read_text(encoding="utf-8").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line or line.startswith("-"):
+                continue
+            name = re.split(r"[<>=!~\[; ]", line)[0].strip().lower()
+            if name:
+                declared.add(name)
+    assert declared, "no dependencies parsed -- this guard would pass vacuously"
+
+    known = ("mit", "bsd", "apache", "isc", "mpl", "python software foundation")
+    for name in sorted(declared):
+        assert name in notice.lower(), (
+            "%s is installed but is not named in NOTICE" % name
+        )
+        # The name has to be followed by whitespace, so "httpx" does not match
+        # the "httpx2" row.
+        row = re.search(r"^\s*" + re.escape(name) + r"\s{2,}(\S+)", notice,
+                        re.M | re.I)
+        assert row, "%s has no row in the NOTICE table" % name
+        assert any(k in row.group(1).lower() for k in known), (
+            "%s is listed in NOTICE without a recognised licence: %r"
+            % (name, row.group(1))
+        )

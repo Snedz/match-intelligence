@@ -10,3 +10,30 @@ This repository does not include socceraction source code, trained models, or
 expected-threat grids derived from real matches. The xT value on each event is
 a synthetic function of pitch location, written for this project. Clubs,
 players, and matches in the generator are fictional.
+
+Third-party software
+
+This project is MIT licensed; see LICENSE. It is built on the open-source
+packages below, each under its own licence. No source from these projects is
+vendored into this repository.
+
+  Package            Licence       Used for
+  -----------------  ------------  ----------------------------------------
+  fastapi            MIT           the web API
+  uvicorn            BSD-3-Clause  the ASGI server
+  starlette          BSD-3-Clause  the ASGI toolkit FastAPI builds on
+  httpx              BSD           the HTTP client Starlette's TestClient
+                                    imports under Starlette < 1.0
+  httpx2             BSD-3-Clause  the HTTP client Starlette prefers under
+                                    Starlette >= 1.0
+  pytest             MIT           the test runner
+  anyio              MIT           the async layer under Starlette
+  pydantic           MIT           the data-model layer under FastAPI
+  agent-framework    MIT           the Microsoft Agent Framework: the
+                                    multi-agent graph and the Foundry model
+                                    backend (optional; see
+                                    requirements-agent-framework.txt)
+
+Both httpx and httpx2 are declared on purpose: which one Starlette's
+TestClient imports depends on the Starlette version the judge's Python
+resolves to, so the declared set has to cover both.
