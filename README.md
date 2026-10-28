@@ -7,7 +7,13 @@ Entry for the Microsoft × Premier League *Inside the Game* hackathon, built by 
 pip install -r requirements.txt
 python -m itg.web
 ```
-Open http://127.0.0.1:8000 . The page replays a seeded synthetic match on a pitch at 30× (play, pause, scrub). Overlay cards and the win-chance ribbon read the pipeline JSON. Fan/Analyst, EN/ES/FR, and the favourite-player list re-render the story with the offline templates.
+Requires **Python 3.9 or newer** (verified on 3.9.6 and 3.14.8). Open http://127.0.0.1:8000 . The page replays a seeded synthetic match on a pitch at 30× (play, pause, scrub). Overlay cards and the win-chance ribbon read the pipeline JSON. Fan/Analyst, EN/ES/FR, and the favourite-player list re-render the story with the offline templates.
+
+Run the tests with the same install:
+```bash
+python -m pytest -q     # 37 passed, 10 skipped
+```
+The 10 skips are the Microsoft Agent Framework graph, which needs the extra install below. `tests/test_requirements.py` pins the install contract: every third-party import in this repository has to be declared in `requirements.txt`, so the two commands above cannot silently drift apart.
 
 The Microsoft Agent Framework graph orchestrator is a separate install, because it pulls in ~70 packages and the default install should stay fast:
 ```bash

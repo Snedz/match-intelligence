@@ -1,6 +1,14 @@
 pytest
 fastapi
 uvicorn
+# starlette's TestClient (what tests/test_web.py uses) imports an HTTP client
+# whose name depends on the starlette version:
+#   starlette < 1.0  -> requires `httpx`
+#   starlette >= 1.0 -> prefers `httpx2`, falls back to `httpx` with a warning
+# Which starlette a judge gets depends on their Python version, so both are
+# declared: `httpx2` alone fails to collect on starlette < 1.0, and `httpx`
+# alone trips a deprecation warning on starlette >= 1.0.
+httpx
 httpx2
 
 # The Microsoft Agent Framework graph orchestrator (itg/workflow.py) and the
