@@ -204,7 +204,7 @@ python -m itg.mcp --demo                                # the MCP exchange above
 - Pitch replay at 30×, play / pause / scrub, overlay cards, win-chance ribbon.
 - Fan ↔ Analyst, EN ↔ ES ↔ FR, favourite player, and the agent trace with timings.
 - **"Inject a fabricated claim"** — QA refuses it and the system recovers, live.
-- `python -m pytest -q` → **67 passed** (10 more with the Agent Framework
+- `python -m pytest -q` → **69 passed** (10 more with the Agent Framework
   installed: **77**), offline, no keys, no CDN, no external requests.
 - The 1:18 video is the static export, recorded: the five stages named on screen,
   the favourite-player mode, the agent trace close-up, and the MCP exchange.
