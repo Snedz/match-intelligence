@@ -146,6 +146,17 @@ recovery. `?inject=1` fabricates a claim and shows the whole cycle: in the
 verified run below, the QA step rejected it with four issues, the template
 fallback ran, and the second QA step accepted.
 
+
+**The three things the brief names under real-time match intelligence are in the
+data, not bolted on.** Player identification: every event carries the player
+who did it, and each player has a distance covered, an average speed and a top
+speed (`get_player_profile` returns them). Pass quality: every pass has its
+distance in metres, its outcome, and a difficulty rating — *"Novak completed a pass of
+difficulty 1.00 over 43.6 m to Lindqvist"*. Speed metrics: every pass has a
+ball speed and every shot has a shot speed. The pipeline reads those same
+fields to build the overlay cards, so what the judge sees on the pitch and
+what the QA agent re-derives are the same numbers.
+
 **Ask it over MCP.** The same shared match state is published over the Model
 Context Protocol — JSON-RPC 2.0 on stdio, seven tools, no key, no account, no
 network call, and nothing added to the install a judge runs
@@ -531,10 +542,11 @@ Full text: <https://github.com/microsoft/insidethegamehackathon/blob/main/OFFICI
 | Not done | Why | Who |
 |---|---|---|
 | **The submission itself** | The form is behind the founder's account | Founder |
-| **The public repository** | The clean export is **built and verified** — this tree, 67 tests green, no invitation link, no ticket, no prototype files. It only has to be created as a public repo. The private working repo's history does contain the redemption link, which is exactly why the export exists | Founder |
+| **The public repository** | The clean export is **built and verified** — this tree, the suite green, no invitation link, no ticket, no prototype files. It only has to be created as a public repo. The private working repo's history does contain the redemption link, which is exactly why the export exists | Founder |
 | **The demo video** | Recorded (1:18, 78 s, under the 2:00 limit). It still needs a public host and its URL pasted into the form | Founder |
 | **A hosted demo URL** | Publishing the public repo triggers the Pages workflow and gives one for free; the Azure route needs the founder's Azure account | Founder |
 | **The container image built** | The `Dockerfile` is written and guarded by tests, but Docker is not installed in the build environment, so the image has never been built here | — |
+| **Auto-eventing from a video feed** | The brief lists running a model over a video feed to generate the pass and speed metrics as a feature to consider. This project takes the other path and generates the synthetic events itself. That is a deliberate trade: the pipeline stays reproducible from a seed, so a regression in the guardrail is a failing test rather than a heuristic | — |
 | **Microsoft Foundry connected** | `itg/llm.py` has the Agent Framework / `FoundryChatClient` path written and selected by `FOUNDRY_PROJECT_ENDPOINT`, but no Azure account exists yet, so it has never been executed. The demo and this submission use the offline grounded-template path | Founder |
 | **Any Azure deployment** | No account; `docs/AZURE.md` has the topology and the exact `az` commands, but nothing is deployed. **This entry is not deployed on Azure** | Founder |
 | **Foundry evaluation / tracing, App Insights telemetry** | Not in this repository | Founder |
