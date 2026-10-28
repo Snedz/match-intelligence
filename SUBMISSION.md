@@ -20,9 +20,10 @@ document, in the deck, or in the working tree.
 
 ### 1a. The short pitch — use this if the field has a length limit
 
-**711 characters.** Paste this one when the form will not take the long pitch.
+**707 characters.** Paste this one when the form will not take the long pitch.
+It is the exact text to paste — there is nothing to strip.
 
-> **Mission Winning — explainable match intelligence for synthetic football.**
+> Mission Winning — explainable match intelligence for synthetic football.
 > A five-agent pipeline turns a live stream of synthetic match events into
 > broadcast-ready overlays and localized recaps: Ingest, Interpret, Explain,
 > Render, Personalize. The differentiator is that the reason is computed, not
