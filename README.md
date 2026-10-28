@@ -1,6 +1,12 @@
 # Mission Winning — explainable match intelligence (synthetic data)
 
-Entry for the Microsoft × Premier League *Inside the Game* hackathon, built by **Mission Winning**. Every club, player, and event in the football pipeline is **synthetic**. Win chance is match intelligence, not a price or a wager.
+**The reason is computed, not written.** Every number that reaches the screen is
+re-derived from the match state before it is shown, and when a claim fails, the
+rejection and the recovery are on screen rather than in a log.
+
+Entry for the Microsoft × Premier League *Inside the Game* hackathon, built by
+**Mission Winning**. Every club, player and event in the football pipeline is
+**synthetic** — win chance here is match intelligence, not a price or a wager.
 
 ## Run it (no keys, no cloud)
 ```bash
