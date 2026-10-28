@@ -3,9 +3,9 @@
 **Inside the Game hackathon (Microsoft, 2026) · explainable match intelligence**
 Mission Winning · synthetic football only — the fictional Harbor Invitational
 
-Twelve slides. Every number here is measured and every file cited is in the
+Thirteen slides. Every number here is measured and every file cited is in the
 repository. Two known gaps — repository visibility and the Azure account — are
-stated on slide 12, not buried.
+stated on slide 13, not buried.
 
 ---
 
@@ -104,11 +104,43 @@ QA     | ok             | template recap accepted
   (largest gap 6.8 points). Bin counts are predictions, not matches.
 - A 40-match smoke check runs in the test suite and must stay under Brier 0.40.
 
-`itg/winprob.py` · `predictions/winprob-backtest.json`
+`itg/winprob.py` · `predictions/winprob-backtest.json` · the method, the
+reliability table bin by bin, and what this does and does not establish:
+**`docs/CALIBRATION.md`**
 
 ---
 
-## 7. What an explanation actually looks like
+## 7. Ask the match — the MCP server
+
+**The same state, published to any agent. No key, no cloud, no account.**
+
+```
+$ python -m itg.mcp --demo
+
+> tools/call verify_claim
+  claim    "Harbor City FC 0-2 Northgate United. Win chance 99%→1% on
+            14 high-xG chances under 223 pressures."
+  accepted false
+  issue    - high-xG count 14 exceeds match state (4)
+  issue    - pressure count 223 exceeds match state (216)
+```
+
+| Tool | What it answers |
+|---|---|
+| `get_match_state` · `get_key_moments` · `get_win_probability` | the match, the moments, the number and its cause |
+| `verify_claim` | **is this sentence about the match true?** |
+| `verify_overlay_claims` | recompute every number on every card |
+| `get_agent_trace` · `get_player_profile` | the handoffs; one player's numbers |
+
+- JSON-RPC 2.0 over stdio. **Seven tools**, and it adds **nothing** to the
+  install a judge runs — a test asserts that.
+- The guardrail is not internal plumbing: it is a tool an agent can call.
+
+`itg/mcp.py` · `tests/test_mcp.py`
+
+---
+
+## 8. What an explanation actually looks like
 
 **A real card from the running demo (seed 7):**
 
@@ -122,7 +154,7 @@ QA     | ok             | template recap accepted
 
 ---
 
-## 8. Personalize — two audiences, three languages
+## 9. Personalize — two audiences, three languages
 
 - **Fan:** the moment and the reason, one line each.
 - **Analyst:** adds xG, pass accuracy, mean pass difficulty, xT.
@@ -135,7 +167,7 @@ QA     | ok             | template recap accepted
 
 ---
 
-## 9. Synthetic football, honestly
+## 10. Synthetic football, honestly
 
 - Our own seeded possession-chain simulator: pass, carry, shot, tackle,
   pressure, possession change, goal — with metadata, player speed and distance.
@@ -148,31 +180,35 @@ QA     | ok             | template recap accepted
 
 ---
 
-## 10. Microsoft and Azure — wired vs planned
+## 11. Microsoft and Azure — wired vs planned
 
 | | Status |
 |---|---|
-| Microsoft Agent Framework (`agent-framework`) | **Wired, in two places**: the orchestration graph in `itg/workflow.py` — the default orchestrator — and the model backend in `itg/llm.py` (`Agent` + `FoundryChatClient` + `AzureCliCredential`, selected by `FOUNDRY_PROJECT_ENDPOINT`) |
+| Microsoft Agent Framework (`agent-framework`) | **Wired, in two places**: the orchestration graph in `itg/workflow.py` — the default orchestrator — and the model backend in `itg/llm.py` (`Agent` + `FoundryChatClient`, selected by `FOUNDRY_PROJECT_ENDPOINT`) |
 | The multi-agent graph | **Wired**: five specialised agents as a graph with a QA→Story retry edge. A dependency-free pipeline produces the same answer, and a test asserts they agree |
+| **MCP (Model Context Protocol)** | **Working and running**: `itg/mcp.py` publishes the match state over JSON-RPC 2.0 on stdio, seven tools, no key and no dependency. The guardrail is a tool an agent can call. This is the one hero technology that works without an Azure account |
 | The static demo (no server, no key, no cloud) | **Wired**: `python -m itg.export` builds it; the repository's own workflow publishes it |
-| Microsoft Foundry (gpt-4o-mini class) | **Planned** — no Azure account yet, so the live path has never been executed. The code path is wired and tested with a stubbed client |
-| Azure Container Apps / Static Web Apps | **Planned**, not deployed |
+| Microsoft Foundry (gpt-4o-mini class) | **Planned** — no Azure account yet, so the live path has never been executed. The code path is wired, and the credential switches to managed identity inside Azure |
+| Azure Container Apps | **Planned**, not deployed — `docs/AZURE.md` has the exact `az` commands, and the `Dockerfile` is the image they build |
 | Azure MCP, Fabric, Copilot agent mode | **Not used** |
 
 - We would rather show you the path that runs than the path we wish ran.
 
 ---
 
-## 11. The demo
+## 12. The demo
 
 ```
 pip install -r requirements.txt && python -m itg.web    # http://127.0.0.1:8000
+python -m itg.mcp --demo                                # the MCP exchange above
 ```
 
 - Pitch replay at 30×, play / pause / scrub, overlay cards, win-chance ribbon.
 - Fan ↔ Analyst, EN ↔ ES ↔ FR, favourite player, and the agent trace with timings.
 - **"Inject a fabricated claim"** — QA refuses it and the system recovers, live.
-- `python -m pytest -q` → **42 passed**, offline, no keys, no CDN, no external requests.
+- `python -m pytest -q` → **67 passed**, offline, no keys, no CDN, no external requests.
+- The 1:18 video is the static export, recorded: the five stages named on screen,
+  the favourite-player mode, the agent trace close-up, and the MCP exchange.
 
 **The judge's version needs nothing.** `python -m itg.export` builds the same
 demo as a static site — five precomputed variants, inlined, no server, no key,
@@ -183,7 +219,7 @@ below is that build, recorded.
 
 ---
 
-## 12. Where it lands, what is missing, what we ask
+## 13. Where it lands, what is missing, what we ask
 
 **Where it lands.** A timestamped, machine-readable overlay feed — the shape a
 broadcast renderer consumes — localized, with a guardrail that re-derives every
@@ -192,7 +228,8 @@ number before it is shown.
 **What is not done, stated plainly**
 - **No Azure account exists yet**, so Foundry is wired but unconnected, nothing
   is deployed on Azure, and the model backend has never run against a live
-  endpoint.
+  endpoint. The `Dockerfile` has not been built here either, because Docker is
+  not installed in the build environment.
 - This repository is the **clean export** of the build: the private working
   repository's history contained an invitation redemption link, and it is in no
   commit here.
@@ -200,9 +237,11 @@ number before it is shown.
 **What we ask**
 - **Category: Best Multi-Agent Orchestration** — distinct roles, shared state,
   recorded handoffs, and failure recovery a single agent would not give you.
+  The trace is on the video screen, not in a log file.
 - **Grand Prize: First Place** as the overall entry.
 - We are **not** entering the Foundry category until we can demonstrate it.
 
 > The one thing to take away: **an explanation that is not recomputed is a
 > caption.** Ours is checked against match state before anyone sees it — and
-> when it fails, you watch it fail and recover.
+> when it fails, you watch it fail and recover. Then any agent can ask the
+> match the same question, over MCP, and get the same checked answer.

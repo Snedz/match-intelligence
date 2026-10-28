@@ -29,13 +29,18 @@ document, in the deck, or in the working tree.
 > real match footage or data is used anywhere.
 >
 > **Microsoft and Azure technologies.** Microsoft Agent Framework (`agent-framework`)
-> with `FoundryChatClient` and `AzureCliCredential` is wired as the model backend
-> in `itg/llm.py`, selected by `FOUNDRY_PROJECT_ENDPOINT` + `az login`; Microsoft
-> Foundry (a gpt-4o-mini class model) is the intended hosted model. Azure hosting
-> (Container Apps) is planned, not deployed. We do not use Azure MCP, Fabric or
-> Copilot agent mode. **The demonstrated path is the offline grounded-template
-> backend:** the same agents and the same guardrail, with no key, no account and
-> no network call.
+> with `FoundryChatClient` is wired as the model backend in `itg/llm.py`, selected
+> by `FOUNDRY_PROJECT_ENDPOINT`; the credential is managed identity inside Azure
+> and `az login` locally. The same Agent Framework packages implement the
+> multi-agent orchestration graph in `itg/workflow.py`. **MCP (Model Context
+> Protocol)** is the one hero technology this entry carries *running*: `itg/mcp.py`
+> publishes the match state over JSON-RPC 2.0 on stdio — seven tools, no key, no
+> account, no cloud — so any agent can ask the match a question and get a checked
+> answer. Azure hosting (Container Apps) is planned, not deployed; `docs/AZURE.md`
+> has the exact `az` commands and the `Dockerfile` is the image they build. We do
+> not use Azure MCP, Fabric or Copilot agent mode. **The demonstrated path is the
+> offline grounded-template backend:** the same agents and the same guardrail, with
+> no key, no account and no network call.
 >
 > **What it does.** Ingest → Interpret → Explain → Render → Personalize. The Data
 > agent streams events into a shared match state; the Analysis agent computes xG,
@@ -58,7 +63,12 @@ document, in the deck, or in the working tree.
 > score-only baseline.
 >
 > **Runs today.** `pip install -r requirements.txt`, then `python -m itg.web` →
-> http://127.0.0.1:8000. No keys. 42 tests pass offline.
+> http://127.0.0.1:8000. No keys. 67 tests pass offline.
+>
+> **Ask it over MCP.** `python -m itg.mcp --demo` runs one real exchange: an
+> agent asks whether a sentence about the match is true, and `verify_claim`
+> answers `false` with the reasons — *"high-xG count 14 exceeds match state
+> (4)"*. The guardrail is not internal plumbing; it is a tool anyone can call.
 
 ---
 
@@ -134,12 +144,32 @@ transforming synthetic football events into explainable match intelligence,
 narratives and accessible personalized experiences for fans, analysts and
 broadcasters — which is the shape of the entry.
 
+**Why this category, given the field.** 2,026 people registered and 758
+projects are listed, and "explainable match intelligence from synthetic events"
+is the most common description in it. Three things separate this entry from
+the rest of that crowd, and all three are checkable rather than claimed:
+
+1. **The guardrail is a tool, not a log line.** `itg/mcp.py` publishes the QA
+   agent over MCP, so an agent can ask "is this sentence about the match true?"
+   and get `false` plus the reasons. `verify_overlay_claims` recomputes every
+   number on every card from match state. Nothing reaches a viewer unchecked,
+   and the check is callable.
+2. **The number is calibrated, and the calibration is published.**
+   `docs/CALIBRATION.md` writes out the method and the reliability table, and a
+   test asserts the document still matches the artifact it was measured from.
+3. **The failure is on the video.** The rejected claim and the recovery are on
+   screen in the trace panel, not in a log file a judge has to ask for.
+
 **We are not claiming Best Use of Microsoft Foundry Project.** The Foundry
 backend is wired in code but has never been connected to a project: there is no
 Azure account yet (see §6). Entering a category we cannot yet demonstrate would
 cost the submission a category prize for no gain. If the founder connects Foundry
 and the Foundry-backed path is verified end to end, that category becomes winnable
 and the entry should be re-categorised.
+
+**We are not claiming Best Azure Cloud Native Integration**, for the same
+reason: `docs/AZURE.md` documents the Container Apps topology and the exact
+commands, but nothing is deployed on Azure.
 
 ---
 
@@ -152,16 +182,19 @@ and the entry should be re-categorised.
 | | `tests/` (4 files) | 42 tests, offline, no network: determinism, no real club names in generated data, QA rejection of fabricated claims, swing reasons match state, calibration threshold, API contract, the Agent Framework graph matching the pipeline's answer, and a deterministic no-server export. |
 | | `itg/llm.py` | Model backend chosen by environment only; keys never in code; `.env` gitignored; a failed model call degrades to the grounded template instead of raising. |
 | | `itg/web/`, `tests/test_web.py` | FastAPI + static page with **no CDN and no external script** (asserted in tests), so the demo runs with no network. |
+| | `itg/mcp.py`, `tests/test_mcp.py` | **An MCP server that runs**: JSON-RPC 2.0 over stdio, seven tools, no key and no new dependency on the install path — the hero technology this entry can carry without an Azure account. |
+| | `Dockerfile`, `docs/AZURE.md` | One image for the app and the MCP server; the Container Apps topology and the exact `az` commands, stated as not deployed. |
 | **Agentic Design & Innovation** | `itg/pipeline.py` | Five specialised agents, one orchestration loop, a QA→Story retry edge, and a trace that records agent, status, duration and predecessor for every step. |
 | | `itg/agents/data_agent.py`, `itg/facts.py` | One shared match state, queried through a single surface — the reason the QA agent can recompute anything a card claims. |
 | | `itg/agents/qa_agent.py` | Recompute-don't-trust: eight claim kinds re-derived from state, unknown kinds rejected, wagering language blocked. |
 | **Real-World Impact & Applicability** | `itg/pipeline.py` (overlays) | Timestamped, machine-readable cards (`t`, `type`, `text`, `claims`) — the shape a broadcast overlay renderer consumes, not a chat transcript. |
 | | `itg/narrative.py` | One pipeline, several audiences: fan vs analyst, EN/ES/FR, favourite player — the "studio in any market" case. |
 | | `itg/agents/qa_agent.py` | The control that makes generated commentary publishable at all: every number in the output is re-derived before it is shown. |
+| | `docs/CALIBRATION.md` | The number is calibrated, not vibes: the method, the reliability table bin by bin, and what it does and does not establish. |
 | | *(honest limit)* | Not deployed on Azure, no production traffic, no customers. The impact claim is about the artifact and its controls, not scale. |
 | **User Experience & Presentation** | `itg/web/static/index.html`, `itg/web/static/app.js`, `itg/web/static/app.css` | Pitch replay at 30×, play/pause/scrub, overlay cards, win-chance ribbon, agent trace with timings, persona/language/favourite toggles, and an "Inject a fabricated claim" switch — the failure path is a product feature, not a log. |
 | | `tests/test_web.py` | The API contract behind the UI is asserted: overlay cards present, `win_prob` cards carry probabilities, trace order is Data → Analysis → WinProb → Story → QA. |
-| | *demo video* | **Recorded** — 0:51, under the 2-minute cap, silent. It still needs a public host and its URL pasted into the form (§3) |
+| | *demo video* | **Recorded** — 1:18, under the 2-minute cap, silent. Every shot names the pipeline stage it shows, and one shot is the MCP exchange. It still needs a public host and its URL pasted into the form (§3) |
 | **Adherence to Hackathon Category** | `itg/agents/data_agent.py` → `itg/agents/analysis_agent.py` → `itg/winprob.py` → `itg/agents/story_agent.py` → `itg/web/` | The five required stages, in order: Ingest, Interpret, Explain, Render, Personalize. |
 | | `itg/pipeline.py` | Multi-agent category clauses: distinct roles, shared state, handoffs, failure recovery. |
 | | `NOTICE`, `itg/generator.py`, `tests/test_pipeline.py` | Synthetic, football-realistic data only; no real footage or data; attribution in place. |
@@ -180,8 +213,10 @@ and the entry should be re-categorised.
 | Failure-recovery demo | `itg/pipeline.py` (`?inject=1`), `itg/web/` | Fabricated claim rejected, template fallback, re-accepted |
 | Replay UI | `itg/web/` | Pitch at 30×, play/pause/scrub, overlays, ribbon, trace, 4 personalization modes |
 | Multi-language | `itg/narrative.py` | EN/ES/FR templates, offline |
-| Tests | `tests/` | 42 passed, offline, no keys (verified today: `python -m pytest -q` → 42 passed) |
-| Docs | `README.md`, `NOTICE` | Current; `NOTICE` credits the SPADL shape |
+| **MCP server** | `itg/mcp.py` | Running: seven tools over JSON-RPC on stdio; `verify_claim` is the QA guardrail, callable |
+| Container | `Dockerfile` | One image, two roles (app or MCP server); paths, `.env` exclusion and non-root user asserted by tests |
+| Tests | `tests/` | 67 passed, 10 skipped, offline, no keys (verified today: `python -m pytest -q` → 67 passed, on Python 3.9.6 and 3.14.8) |
+| Docs | `README.md`, `NOTICE`, `docs/CALIBRATION.md`, `docs/AZURE.md` | Current; `NOTICE` credits the SPADL shape; the calibration doc is asserted against the artifact it quotes |
 | Pitch, deck, checklist | `SUBMISSION.md`, `DECK.md` | This packet |
 
 ---
@@ -221,12 +256,15 @@ history carried over.
   - [x] no personal name, no real club, player or competition name;
   - [x] the non-football prototype files are excluded;
   - [x] `pip install -r requirements.txt` in a clean virtualenv, then
-        `python -m pytest -q` → **42 passed** with the Agent Framework installed,
-        **32 passed / 10 skipped** without it, from this tree;
+        `python -m pytest -q` → **67 passed, 10 skipped** on Python 3.9.6 and on
+        3.14.8, from this tree, with no key and no network call;
   - [x] no trademarked logos or third-party branding in the tree or README.
 
 ### 3. Publish the demo video (under 2 minutes)
-**Recorded: 0:51, 1600×900, silent.** The measured shot list is in §7. Rules:
+**Recorded: 1:18, 1600×900, silent.** The measured shot list is in §7. The
+caption bar on every shot names the pipeline stage it shows, so the five
+required stages are visible rather than implied, and one shot is the MCP
+server answering a `verify_claim` call. Rules:
 **public** URL on YouTube, Vimeo, Facebook Video or Youku — "unlisted" is not
 public. It must show the project actually functioning, with **no third-party
 trademarks and no copyrighted music** (silent is fine), all material in
@@ -236,12 +274,19 @@ FastAPI app, because the Azure path is not connected.
 
 ### 4. Put a working demo behind a public URL
 The rules require access for judging and testing, free of charge and without
-restriction, until Nov 10, 2026, 11:59 pm PT. Options: Azure Container Apps or
-Static Web Apps free tier (needs the account from step 1), or any free static
-host that serves the static export (`python -m itg.export --out _site`, or the
-Pages workflow in `.github/workflows/pages.yml`). If the app is behind a login, the submission must
-include credentials — it must not be gated. **This step is required, not
-optional.**
+restriction, until Nov 10, 2026, 11:59 pm PT.
+
+**Fastest path, and it needs no Azure account:** publishing the public
+repository (step 2) triggers `.github/workflows/pages.yml`, which builds the
+static export and publishes it on GitHub Pages at
+`https://snedz.github.io/match-intelligence/`. The workflow runs the test
+suite before it deploys, so a green demo URL is also a green test run.
+
+The other options, if Pages is not wanted: Azure Container Apps or Static Web
+Apps free tier (needs the account from step 1), or any free static host that
+serves the static export (`python -m itg.export --out _site`). If the app is
+behind a login, the submission must include credentials — it must not be
+gated. **This step is required, not optional.**
 
 ### 5. Fill the submission form
 On the hackathon site, "Projects" page. The form is behind the founder's
@@ -250,6 +295,18 @@ and add: public repo URL (step 2), demo video URL (step 3), working demo URL and
 testing instructions (step 4), the chosen category (step 3 of §3), team details
 and the representative, and confirmation that the account is the registered one
 (registration closed Oct 20, 12:00 pm PT).
+
+**Testing instructions to paste:**
+
+```
+pip install -r requirements.txt
+python -m itg.web          # http://127.0.0.1:8000  - the replay
+python -m itg.mcp --demo   # the MCP exchange, one command
+python -m pytest -q        # 67 passed, offline, no keys
+```
+
+The live demo needs no key, no account and no network call. A judge can also
+open the static build directly, with no server at all.
 
 ### 6. Submit early — before judging opens
 Judging opens Tue Oct 27, 9:00 am PT; the deadline is 11:59 pm PT that night
@@ -265,27 +322,38 @@ time to fix the submission if something in the form is wrong.
 
 ---
 
-## 7. Demo video shot list (target 1:50, hard limit 2:00)
+## 7. Demo video shot list (recorded 1:18, hard limit 2:00)
 
 Screen recording only. No music, no copyrighted footage, no third-party
 trademarks or logos, no real league or club names, no personal names in browser
 tabs or terminals.
 
-**This is the video that exists**, not a plan. The times are frame-measured
-from the render — the renderer reports the exact start of every shot.
+**This is the video that exists**, not a plan. Every frame is a capture of the
+**static export** — the no-server build a judge opens — and the caption bar
+names the pipeline stage the shot is showing, so a judge can map what they are
+watching to the five required stages without guessing.
 
-| # | Shot | What it shows | At |
-|---|---|---|---|
-| 1 | Title card | "Mission Winning — explainable match intelligence for synthetic football" | 0:00 |
-| 2 | Browser, replay | the seeded match at 30× on the pitch: the players move, the win-chance ribbon moves, overlay cards arrive on the key moments | 0:04 |
-| 3 | Browser, toggles | Fan → Analyst, then EN → ES → FR — same match, same trace, a different reader | 0:29 |
-| 4 | Browser, toggle | **Inject a fabricated claim** is ticked | 0:38 |
-| 5 | Browser, agent trace | QA *rejected* with its four issues, then Story *fallback*, then QA *ok* — the failure is on screen, not in a log | 0:41 |
-| 6 | Title card | the thesis, in one line | 0:46 |
-| | | **Total** | **51 s (0:51)** |
+| # | Shot | Stage named on screen | What it shows | At |
+|---|---|---|---|---|
+| 1 | Title card | — | "Mission Winning", and the five stages: Ingest → Interpret → Explain → Render → Personalize | 0:00 |
+| 2 | Browser, replay | 1 / 5 INGEST | 1,970 events become one shared match state | 0:07 |
+| 3 | Browser, replay | 2 / 5 INTERPRET | xG, pressure, momentum and pass difficulty are read off it | 0:11 |
+| 4 | Browser, replay | 3 / 5 EXPLAIN | the swing is explained: what happened, and why it mattered | 0:15 |
+| 5 | Browser, replay | 4 / 5 RENDER | the same reason, as a card on the pitch | 0:19 |
+| 6 | Browser, replay | 4 / 5 RENDER | the win chance moves because the match state moved | 0:23 |
+| 7 | Browser, replay | 4 / 5 RENDER | every card is traceable to an event in the match state | 0:27 |
+| 8 | Browser, replay | 4 / 5 RENDER | no hidden rules: the reason is computed, not written | 0:31 |
+| 9 | Browser, persona | 5 / 5 PERSONALIZE | the same match, written for an analyst instead of a fan | 0:34 |
+| 10 | Browser, language | 5 / 5 PERSONALIZE | English, Spanish and French from the same pipeline | 0:39 |
+| 11 | Browser, favourite player | 5 / 5 PERSONALIZE | pick your player: Lindqvist's actions are the ones drawn on the pitch | 0:44 |
+| 12 | Agent trace, close-up | THE GUARDRAIL | a fabricated claim goes in — QA rejects it with four reasons, Story falls back, QA accepts | 0:49 |
+| 13 | Terminal, MCP | MCP SERVER | a real `tools/call verify_claim` exchange: `accepted: false` with the reasons | 1:00 |
+| 14 | Title card | — | the thesis, in one line, and the repository URL | 1:09 |
+| | | | **Total** | **1:18 (78 s)** |
 
-The strongest twenty seconds is shot 5: a claim that is not in the match state is
-refused, and the system recovers in front of the camera.
+The strongest twenty seconds is shot 12: a claim that is not in the match state
+is refused, the system recovers in front of the camera, and then shot 13 shows
+the same guardrail answering an agent over MCP.
 
 ---
 
@@ -324,11 +392,12 @@ Full text: <https://github.com/microsoft/insidethegamehackathon/blob/main/OFFICI
 | Not done | Why | Who |
 |---|---|---|
 | **The submission itself** | The form is behind the founder's account | Founder |
-| **The public repository** | The current repo is private **and its git history still contains the invitation redemption link with a ticket**; it must be published as a clean export, not a re-published history | Founder |
-| **The demo video** | Recorded (0:51). It still needs a public host and its URL pasted into the form | Founder |
-| **A hosted demo URL** | Needs a free host; the Azure route needs the founder's Azure account | Founder |
+| **The public repository** | The clean export is **built and verified** — this tree, 67 tests green, no invitation link, no ticket, no prototype files. It only has to be created as a public repo. The private working repo's history does contain the redemption link, which is exactly why the export exists | Founder |
+| **The demo video** | Recorded (1:18, 78 s, under the 2:00 limit). It still needs a public host and its URL pasted into the form | Founder |
+| **A hosted demo URL** | Publishing the public repo triggers the Pages workflow and gives one for free; the Azure route needs the founder's Azure account | Founder |
+| **The container image built** | The `Dockerfile` is written and guarded by tests, but Docker is not installed in the build environment, so the image has never been built here | — |
 | **Microsoft Foundry connected** | `itg/llm.py` has the Agent Framework / `FoundryChatClient` path written and selected by `FOUNDRY_PROJECT_ENDPOINT`, but no Azure account exists yet, so it has never been executed. The demo and this submission use the offline grounded-template path | Founder |
-| **Any Azure deployment** | No account; Container Apps / Static Web Apps deployment is planned, not done. **This entry is not deployed on Azure** | Founder |
+| **Any Azure deployment** | No account; `docs/AZURE.md` has the topology and the exact `az` commands, but nothing is deployed. **This entry is not deployed on Azure** | Founder |
 | **Foundry evaluation / tracing, App Insights telemetry** | Not in this repository | Founder |
 | **A public repo URL in this document** | It does not exist yet; a placeholder would be a broken link in a judge-facing document | — |
 
@@ -339,18 +408,31 @@ not run, or to have won anything.
 
 ## 10. Open founder items — one list
 
-1. Azure account + Microsoft Authenticator setup → **blocks** Foundry mode and
-   the hosted demo.
-2. Foundry project and endpoint, then a verified end-to-end run of the Agent
-   Framework path.
-3. Clean public export of the tree (no `.git/`, no prototype files), repo made
-   public, clean-install test run green.
-4. Demo video recorded (≤ 2:00), uploaded, public URL.
-5. Demo hosted at a public URL, free and unrestricted until Nov 10.
-6. Submission form filled and submitted (pitch, description, repo URL, video URL,
-   demo URL, category, team, representative).
-7. Confirm the submission account is the registered account.
+**Required for a valid submission, in the order to do them:**
 
-**Sequence:** 1 → 3 → 4 → 5 → 6, with 2 slotted in only if it finishes in time.
-Items 3, 4, 5 and 6 are required for a valid submission; item 1 is required only
-for the Foundry story and the hosted demo; item 2 is optional.
+1. **Create the public repo** `Snedz/match-intelligence` from this tree and push
+   it. The rules say a private repo is not considered. The export is already
+   clean and verified — this step is the publish itself.
+   `gh repo create Snedz/match-intelligence --public --source=. --push`
+2. **Wait for the Pages workflow.** It runs the test suite and then deploys the
+   static build, giving the judge URL `https://snedz.github.io/match-intelligence/`.
+   A green demo URL is also a green test run. If it fails, the deploy step is
+   the reason and the logs say which test broke.
+3. **Upload the video** (1:18, silent) to YouTube as a **public** URL — "unlisted"
+   is not public, and only YouTube, Vimeo, Facebook Video or Youku are accepted.
+4. **Fill and submit the form**: §1 as the pitch, §2 as the description, plus the
+   public repo URL, the video URL, the demo URL, the testing instructions in §6,
+   the category (**Best Multi-Agent Orchestration**), team details and the
+   representative.
+5. **Confirm the submission account is the registered account** (registration
+   closed Oct 20, 12:00 pm PT).
+
+**Optional, and only if there is time after the five above:**
+
+6. Azure account + Microsoft Authenticator → a Foundry project and endpoint →
+   a verified end-to-end run of the Agent Framework path → then re-categorise to
+   "Best Use of Microsoft Foundry Project" and deploy to Container Apps.
+7. Add Foundry evaluation/tracing and OpenTelemetry → App Insights.
+
+**The deadline is Tue Oct 27, 2026, 11:59 pm PT (Wed Oct 28, 2:59 am ET).**
+Items 1–5 are required and none of them needs an Azure account.
