@@ -273,3 +273,39 @@ def test_the_definition_of_done_map_points_at_shots_that_exist():
 
     unknown = sorted(cited - shots)
     assert not unknown, "the map points at timestamps that are not shots: %s" % unknown
+
+
+def test_the_agent_guide_names_only_things_that_exist():
+    """`.github/copilot-instructions.md` is what an agent reads first.
+
+    It tells a reader (or an agent) how to run this repository and what the
+    rules are. A path or a command in it that does not exist sends the reader
+    down a hole, so the paths it names are checked against the tree.
+    """
+    guide = ROOT / ".github" / "copilot-instructions.md"
+    assert guide.exists(), "the agent guide is missing"
+    text = guide.read_text(encoding="utf-8")
+
+    import re
+
+    paths = set(re.findall(r"`((?:itg|tests|docs|tools)/[\w./-]+)`", text))
+    assert paths, "the guide names no paths to check"
+    missing = sorted(p for p in paths if not (ROOT / p).exists())
+    assert not missing, "the agent guide names paths that do not exist: %s" % missing
+
+    # The commands it tells the reader to run have to be real commands.
+    for command in ("python -m itg.web", "python -m itg.mcp --demo",
+                    "python -m itg.export --out _site", "python -m pytest -q"):
+        assert command in text, "the guide should tell the reader to run %r" % command
+
+
+def test_the_agent_guide_says_the_rules_that_actually_hold():
+    """The guide states the house rules. They have to be the real ones."""
+    text = (ROOT / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
+    assert "requirements.txt" in text, "the guide must mention the install contract"
+    assert "match state" in text, "the guide must explain the one source of truth"
+    assert "synthetic" in text, "the guide must say the data is synthetic"
+    assert "docs/AZURE.md" in text and "deployed on Azure" in text, (
+        "the guide must tell the reader that nothing here is deployed on Azure, "
+        "and where that is stated"
+    )
