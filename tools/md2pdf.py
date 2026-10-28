@@ -252,6 +252,45 @@ def main() -> int:
             print("   %s" % src, file=sys.stderr)
         return 1
 
+    # Measure the slides in the browser before printing them. A slide whose
+    # content is taller than the slide pushes its footer off the page, and the
+    # PDF then simply has no footer on it -- a silent defect in a document
+    # that judges read. Chrome reports the overflow; the render is refused.
+    probe = html_path.with_name(html_path.name + ".probe.html")
+    script = (
+        "<script>window.addEventListener('load', function () {"
+        "var bad = [];"
+        "document.querySelectorAll('.slide').forEach(function (s, i) {"
+        "  var f = s.querySelector('.foot');"
+        "  if (!f) { bad.push('slide' + (i + 1) + ':nofooter'); return; }"
+        "  var sb = s.getBoundingClientRect(), fb = f.getBoundingClientRect();"
+        "  var over = Math.round(fb.bottom - sb.bottom);"
+        "  if (over > 0) bad.push('slide' + (i + 1) + ':foot+' + over);"
+        "});"
+        "document.documentElement.setAttribute('data-deck-overflow',"
+        "  bad.join('|') || 'none');"
+        "});</script>"
+    )
+    try:
+        probe.write_text(
+            doc.replace("</body>", script + "</body>", 1), encoding="utf-8")
+        dom = subprocess.run(
+            [CHROME, "--headless", "--disable-gpu", "--no-sandbox",
+             "--virtual-time-budget=5000", "--dump-dom", probe.as_uri()],
+            capture_output=True, text=True, timeout=120).stdout
+    finally:
+        probe.unlink(missing_ok=True)
+    measured = re.search(r'data-deck-overflow="([^"]*)"', dom)
+    if not measured:
+        print("!! could not measure the slides; refusing to render a deck that "
+              "cannot be checked", file=sys.stderr)
+        return 1
+    if measured.group(1) != "none":
+        print("!! these slides overflow, so their footer would be cut off the "
+              "page: %s" % measured.group(1), file=sys.stderr)
+        print("   Shorten the slide, or size its image down.", file=sys.stderr)
+        return 1
+
     cmd = [CHROME, "--headless", "--disable-gpu", "--no-sandbox",
            "--no-pdf-header-footer", "--print-to-pdf=" + sys.argv[2],
            html_path.as_uri()]
