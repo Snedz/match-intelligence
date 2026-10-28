@@ -80,7 +80,8 @@ document, in the deck, or in the working tree.
 > score-only baseline.
 >
 > **Runs today.** `pip install -r requirements.txt`, then `python -m itg.web` →
-> http://127.0.0.1:8000. No keys. 67 tests pass offline.
+> http://127.0.0.1:8000. No keys, no account, no network call. The suite is
+> green on Python 3.9, 3.12 and 3.14.
 >
 > **Ask it over MCP.** `python -m itg.mcp --demo` runs one real exchange: an
 > agent asks whether a sentence about the match is true, and `verify_claim`

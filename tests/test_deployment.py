@@ -149,7 +149,9 @@ def test_the_documents_do_not_quote_an_exact_passing_count():
     """
     for name in ("README.md", "DECK.md", "SUBMISSION.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert not re.search(r"\b\d+\s+passed\b", text), (
+        # "N passed", "N tests pass", "N passing" -- the wording varies, and a
+        # guard that only catches one phrasing is a guard with a hole in it.
+        assert not re.search(r"\b\d+\s+(?:passed|passing|tests? pass)\b", text), (
             "%s quotes an exact passing count. That number moves every time a "
             "test is added, and the last time it did, the document was stale "
             "within the hour. Quote the badge instead." % name
