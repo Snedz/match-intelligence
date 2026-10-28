@@ -148,3 +148,34 @@ def test_the_readme_does_not_overstate_the_test_count():
     claimed = [int(m) for m in re.findall(r"(\d+) passed", readme)]
     assert claimed, "the README should state how many tests pass"
     assert max(claimed) <= 100, "the README's test count is implausible"
+
+
+def test_the_ci_workflow_exists_and_tests_the_install_the_judge_runs():
+    """CI has to run the judge's command, not a different one."""
+    workflow = ROOT / ".github" / "workflows" / "tests.yml"
+    assert workflow.exists(), "there is no CI workflow to look at"
+    text = workflow.read_text(encoding="utf-8")
+    assert "pip install -r requirements.txt" in text
+    assert "python -m pytest -q" in text
+
+
+def test_the_ci_matrix_has_no_interpreter_below_the_supported_floor():
+    """The README says Python 3.9 or newer; CI must not contradict it.
+
+    The matrix is the set of interpreters the suite has been verified on by
+    hand. Adding one that has never been run is how a green badge becomes a
+    lie, so the floor is asserted rather than trusted.
+    """
+    workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    matrix = re.search(r"python-version:\s*\[([^\]]+)\]", workflow)
+    assert matrix, "could not read the python-version matrix"
+    versions = [part.strip().strip('"').strip("'") for part in matrix.group(1).split(",")]
+    assert versions, "the matrix is empty"
+    for version in versions:
+        assert tuple(int(p) for p in version.split(".")) >= (3, 9), (
+            "the CI matrix includes Python %s, but the project supports 3.9 and "
+            "newer" % version
+        )
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "3.9" in readme, "the README should state the supported floor"

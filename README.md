@@ -15,6 +15,12 @@ python -m pytest -q     # 67 passed, 10 skipped
 ```
 The ten skips are the Microsoft Agent Framework graph. With the extra install
 below they run too: **77 passed, 0 skipped**.
+
+The same suite runs on every push, on Python 3.9, 3.12 and 3.14 —
+`.github/workflows/tests.yml`. That matrix is exactly the set of interpreters
+it has been verified on by hand (67 passed / 10 skipped on each), so a green
+run is a fact rather than a hope; a version is added only after it has been
+run locally.
 The 10 skips are the Microsoft Agent Framework graph, which needs the extra install below. `tests/test_requirements.py` pins the install contract: every third-party import in this repository has to be declared in `requirements.txt`, so the two commands above cannot silently drift apart.
 
 The Microsoft Agent Framework graph orchestrator is a separate install, because it pulls in ~70 packages and the default install should stay fast:

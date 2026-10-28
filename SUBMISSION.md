@@ -104,6 +104,29 @@ recovery. `?inject=1` fabricates a claim and shows the whole cycle: in the
 verified run below, the QA step rejected it with four issues, the template
 fallback ran, and the second QA step accepted.
 
+**Ask it over MCP.** The same shared match state is published over the Model
+Context Protocol — JSON-RPC 2.0 on stdio, seven tools, no key, no account, no
+network call, and nothing added to the install a judge runs
+(`itg/mcp.py`). `get_match_state`, `get_key_moments`, `get_win_probability`,
+`get_agent_trace` and `get_player_profile` answer questions about the match;
+`verify_claim` takes a sentence and answers whether it is true, with the
+reasons; `verify_overlay_claims` recomputes every number on every on-screen
+card from match state. The guardrail is therefore not internal plumbing — it
+is a tool an agent can call, and it returns the same verdict the pipeline
+uses. `python -m itg.mcp --demo` prints one real exchange.
+
+**How it runs, and where it runs.** `pip install -r requirements.txt`, then
+`python -m itg.web`. The default install is dependency-light and offline; the
+Microsoft Agent Framework graph is a separate extra install, and the
+dependency-free pipeline produces the same answer when it is absent (a test
+asserts they agree). One `Dockerfile` serves both roles — the web app and the
+MCP server — and `docs/AZURE.md` gives the Container Apps topology and the
+exact `az` commands, with managed identity for Foundry. **None of that is
+deployed: there is no Azure subscription behind this entry**, and the
+document says so in its first paragraph. What is deployed is the static
+export, on the repository's own Pages workflow, with the test suite running
+before it deploys.
+
 **Calibration.** The win-chance model has two knobs (`prior_weight`, `xg_scale`),
 fitted by grid search on 300 synthetic matches and scored on **300 held-out**
 synthetic matches, each scored at seven time points — so 2,100 scored
